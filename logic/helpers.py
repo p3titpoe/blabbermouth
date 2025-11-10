@@ -1,4 +1,3 @@
-from logic.datab import sqlite_adapt as DB
 from dataclasses import dataclass,field
 from pathlib import Path
 
@@ -17,15 +16,28 @@ def get_voice_clone(name:str)->str:
 
 #########################################################
 #
-# Class to use for db models
+# signal pass objects
 #
 ########################################################
 
+@dataclass
+class RenderSignalObject:
+    func:str = ""
+    charname:str = ""
+    settings:dict = field(init=False,default_factory=dict)
+
 
 @dataclass
-class Character:
-    name:str
-    voice:str
+class ScriptUpdaterObject:
+    data:list
+    char:str = None
+    voice:str = None
+
+    def __post_init__(self):
+        if self.char is None and self.voice is None:
+            exit("Chsr or voice havre to be set")
+
+
 
 
 

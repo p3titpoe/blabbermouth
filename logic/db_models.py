@@ -1,3 +1,4 @@
+from logic.signaling import emit
 from logic.datab.sqlite_adapt import SqlBase,QueryObject,fetch_data
 from dataclasses import dataclass,field
 from json import loads,dumps
@@ -15,19 +16,76 @@ class VoiceTemperModel(SqlBase):
     def __post_init__(self):
         self._table = "voice_temper"
 
-    def save(self):
+    def refresh(self):
+        self.reload(self.sid)
+
+    def save(self)->int:
+        b = 0
         if self.sid is None:
             fds = {k:v for k,v in self._keypairs().items() if k not in ['sid','_table']}
             print("FDS ** ::",fds)
+            out = self._create(fds)
+            b=out
+            print("SAVE ::: ",out)
+            # self.reload(out)
 
-            self._create(fds)
         else:
             fds = {k:v for k,v in self._keypairs().items() if k not in ['_table']}
             print("FDS __ ::",fds)
             self._save(kvals=fds,checkcol='sid')
+            b = self.sid
+
+        return b
 
     def remove(self):
         self._del(self.sid,'sid')
+
+
+@dataclass
+class  TemperLibrary:
+    cloneid:int = None
+    _tmpr_lib:dict = field(init=False,default_factory=dict)
+
+    def __post_init__(self):
+        self._columns = ['label', 'cfg', 'exa', 'tmp']
+        self._defaults = ['daname', 0.2, 0.4, 0.7]
+
+    @property
+    def tmprs(self) ->list[VoiceTemperModel]:
+        return [self._tmpr_lib[x] for x in self._tmpr_lib.keys()]
+
+    @property
+    def tempers(self)->list[str]:
+        return [x for x in self._tmpr_lib.keys()]
+
+    def from_db(self,tmpr_list):
+        for t in tmpr_list:
+            if t['label'] not in self._tmpr_lib:
+                self._tmpr_lib[t['label']] = VoiceTemperModel(**t)
+
+    def add(self,vt:VoiceTemperModel, save:bool = False, new:bool = False) -> bool:
+        out = False
+        if vt.label not in self._tmpr_lib:
+            if vt.voice_id is None:
+                vt.voice_id = self.cloneid
+            self._tmpr_lib[vt.label] = vt
+            out = True
+        return out
+
+
+    def by_name(self,name:str)->VoiceTemperModel:
+        return self._tmpr_lib[name]
+
+
+
+    def remove(self,name:str):
+        if name in self._tmpr_lib:
+            vt:VoiceTemperModel = self._tmpr_lib[name]
+            if vt.sid is not None:
+                vt.remove()
+
+            del self._tmpr_lib[name]
+
 
 @dataclass
 class VoiceCloneModel(SqlBase):
@@ -43,7 +101,7 @@ class VoiceCloneModel(SqlBase):
     lang:str = None
     descr:str = None
     file_path:str = None
-    _tempers: dict = field(init=False, default_factory=dict)
+    _tempers: TemperLibrary = field(init=False, default_factory=TemperLibrary)
 
     def __post_init__(self):
         self._table = "voice_clone"
@@ -56,56 +114,21 @@ class VoiceCloneModel(SqlBase):
                               search_column_value=[str(self.sid)]
                              )
         data = fetch_data(qry,True)
-        for x in data:
-            if x['label'] not in self._tempers:
-                vt = VoiceTemperModel()
-                vt.from_db(x)
-                self._tempers[x['label']] = vt
+        self._tempers.cloneid = self.sid
+        self._tempers.from_db(data)
+        # print("TMP   ",self._tempers)
         # print(self._tempers)
 
     def __post_db_creation__(self):
         self._make_temper_lib()
 
     @property
-    def tempers(self) -> list:
+    def tempers(self) -> TemperLibrary:
         """
         Returns the list of tempers related to this clone
         :return:
         """
-        return [x for x in self._tempers.keys()]
-
-    def tempers_get(self,label:str)->VoiceTemperModel:
-        """
-        Gets a temper by name:
-        PARAMETERS:
-            - label:str
-
-        RETURNS:
-            - VoiceTemperModel
-        """
-        return self._tempers[label]
-
-    def tempers_add(self, label:str,cfg:float = 0.5, exa:float = 0.5, tmp:float = 0.7)->None:
-        """
-        Adds a temper and links (aka saves in db) it against the clone
-        PARAMETERS:
-            - label:str
-            - cfg:float
-            - exa:float
-            - tmp:float
-
-        RETURNS:
-            - VoiceTemperModel
-        """
-        if label not in self._tempers:
-            vb = VoiceTemperModel(voice_id=self.sid,label=label,cfg=cfg,exa=exa,tmp=tmp)
-            vb.save()
-            self._make_temper_lib()
-
-    def tempers_del(self,label):
-        tmper = self.tempers_get(label)
-        tmper.remove()
-        self._make_temper_lib()
+        return self._tempers
 
     def save(self):
         if self.sid is None:
@@ -115,12 +138,13 @@ class VoiceCloneModel(SqlBase):
             fds = {k:v for k,v in self._keypairs().items() if k not in ['_table','_tempers']}
             self._save(kvals=fds,checkcol='sid')
 
-        for k, vb in self._tempers.items():
+        for vb in self._tempers.tmprs:
             vb.save()
 
 
 @dataclass
 class ScriptLineModel:
+    linenr:int = None
     char:str = ""
     temper:str = ""
     speech:str = ""
@@ -131,13 +155,23 @@ class ScriptLineModel:
             out = True
         return out
 
+    def sanitize_speech(self,reverse:bool = False)->str:
+        if not reverse:
+           sp = self.speech.replace("'","*|*")
+        else:
+           sp = self.speech.replace("*|*","'")
+
+        return sp
+
     def from_db(self,kyval:dict):
         for key,val in kyval.items():
             if hasattr(self,key):
                 setattr(self,key,val)
 
-    def save(self)->dict:
-        return {'char':self.char,'temper':self.temper,'speech':self.speech}
+        self.speech = self.sanitize_speech(True)
+
+    def save(self)->str:
+        return dumps({'linenr':self.linenr,'char':self.char,'temper':self.temper,'speech':self.sanitize_speech()})
 
 
 @dataclass
@@ -162,8 +196,8 @@ class BaseCharTreeModel:
         del self._reg[charname]
 
     def save(self)->str:
-        out=dumps(self._reg)
-        return out
+        out={k:v for k,v in self._reg.items()}
+        return dumps(out)
 
     def from_db(self,jstring:str)->None:
         self._reg = loads(jstring)
@@ -173,8 +207,14 @@ class BaseScriptTreeModel:
     _reg:dict =field(init=False,default_factory=dict)
     _cntr:int = field(init=False,default=0)
 
+    @property
+    def listing(self):
+        return self._reg
+
     def add(self,line:ScriptLineModel):
             position = len(self._reg)+1
+            line.linenr = position
+            # print(line)
             self._reg[position] = line
 
     def update(self,position:int,line:ScriptLineModel):
@@ -182,47 +222,95 @@ class BaseScriptTreeModel:
 
     def remove(self,position:int):
         tmp = {}
-        cnt = 0
+        cnt = 1
         for k in self._reg:
-               if k != position:
-                   tmp[cnt] = self._reg[k]
-                   cnt += 1
+            if k != position:
+                ll = self._reg[k]
+                ll.linenr = cnt
+                tmp[cnt] = ll
+                cnt += 1
         self._reg = tmp
 
     def get(self,position:int ):
         return self._reg[position]
 
+    def _move_up(self,old_pos:int,new_pos:int):
+        tmp = {}
+        cnt = 1
+        for i in range(1, len(self._reg) + 1):
+            if i < new_pos:
+                tmp[i] = self._reg[cnt]
+            elif i == new_pos:
+                cnt = i-1
+                tmp[new_pos] = self._reg[old_pos]
+            elif i == new_pos+1:
+                tmp[i] = self._reg[cnt]
+            elif i == old_pos:
+                cnt = i
+                tmp[i] = self._reg[i-1]
+            else:
+                if cnt <= len(self._reg):
+                    tmp[i] = self._reg[cnt]
+
+            tmp[i].linenr = i
+            cnt += 1
+
+        self._reg = tmp
+
+    def _move_down(self,old_pos:int,new_pos:int):
+        tmp = {}
+        cnt = 1
+        for i in range(1,len(self._reg)+1):
+            if i < old_pos:
+                tmp[i] = self._reg[cnt]
+            elif i == old_pos:
+                cnt += 1
+                tmp[old_pos] = self._reg[cnt]
+            elif i == new_pos:
+                cnt -= 1
+                tmp[new_pos] = self._reg[old_pos]
+            else:
+                tmp[i] = self._reg[cnt]
+
+            tmp[i].linenr = i
+            cnt +=1
+
+        self._reg = tmp
+
+    def move(self,old_pos:int, new_pos:int):
+        moves = {-1:self._move_up,
+                 1:self._move_down}
+        direction = -1 if old_pos > new_pos else 1
+        func = moves[direction]
+        func(old_pos,new_pos)
+
     def speech_by_char(self,charname:str)->list:
         # print(self._reg)
         return [v for k,v in self._reg.items() if v.char == charname]
 
-    def move(self,old_pos:int, new_pos:int):
-        tmp = {}
-        # cnt = 0
-        tmp[new_pos] = self._reg[old_pos]
-        tmp[old_pos] = self._reg[new_pos]
-
+    def export(self)->str:
+        out = ""
         for k,v in self._reg.items():
-            if k not in [old_pos,new_pos]:
-                tmp[k] = v
-            # cnt += 1
-        self._reg = tmp
+            out += f"::{v.char}::{v.temper}\n"
+            out += v.speech
+            out += "\n"
+        return out
 
     def save(self)-> str:
-        script = {k:v.save() for k,v in self._reg.items()}
-        return dumps(script)
+        script = [v.save() for k,v in self._reg.items()]
+        out = ",".join(script)
+        return f'[{out}]'
 
-CLONES = {}
-def make_clones():
+def make_clones()->dict:
     qry = QueryObject(table='voice_clone')
     out = fetch_data(qry, True)
     # print(out)
+    dd = {}
     for c in out:
         vc = VoiceCloneModel()
         vc.from_db(c)
-        CLONES[vc.name] = vc
-    # print(CLONES)
-make_clones()
+        dd[vc.name] = vc
+    return dd
 
 @dataclass
 class TransformedScriptModel(SqlBase):
@@ -263,16 +351,18 @@ class TransformedScriptModel(SqlBase):
     def from_db(self,keyvals:dict):
         for key,val in keyvals.items():
             if key == 'chars':
+                # print("CHARVAL :::: ",val)
                 self._chars = loads(val)
             elif key == 'script':
-                jst:dict = loads(val)
-                for k,v in jst.items():
+                # print("SCRIPTVAL :::: ", val)
+                jst:list = loads(val)
+                for v in jst:
                     line = ScriptLineModel()
                     line.from_db(v)
                     self._script.add(line)
             else:
                 if hasattr(self,key):
-                    print(key)
+                    # print(key)
                     setattr(self,key,val)
 
     def from_txt(self,script:dict):
@@ -283,18 +373,20 @@ class TransformedScriptModel(SqlBase):
             self._chars.add(v['char'])
 
     def save(self):
-        fds = {k[1:]: v.save() for k, v in self._keypairs().items() if k not in ['sid', 'label','_table']}
+        fds = {'chars': self._chars.save(),
+               'script':self._script.save()}
         label = "description needed"
         if self.label is not None:
             label = self.label
+        fds['label'] = label
 
         if self.sid is None:
             print("FDS ** ::",fds)
-            self._create(fds)
+            self._create(fds,['chars','script'])
         else:
             fds['sid'] = self.sid
             print("FDS __ ::",fds)
-            self._save(kvals=fds,checkcol='sid')
+            # self._save(kvals=fds,checkcol='sid')
 
     def render(self,line:ScriptLineModel):
         pass
@@ -302,14 +394,35 @@ class TransformedScriptModel(SqlBase):
     def render_by_char(self,name:str):
         speech_by_tmprs = {}
         speeches = self.script.speech_by_char(name)
-        for i,l in enumerate(speeches):
+        for l in speeches:
             if l.temper not in speech_by_tmprs:
                 speech_by_tmprs[l.temper] = []
-            speech_by_tmprs[l.temper].append(i)
+            speech_by_tmprs[l.temper].append(l.speech)
         print(speech_by_tmprs)
 
+@dataclass
+class Clonelib:
+    _clones:dict = field(init=False,default_factory=dict)
 
+    def __post_init__(self):
+        self._clones = make_clones()
 
+    @property
+    def clones(self)->dict:
+        return self._clones
 
+    def by_name(self,name:str)->VoiceCloneModel:
+        out = None
+        if name in self.clones.keys():
+            out = self.clones[name]
+        return out
+
+    def temper_by_name(self,name:str)->list:
+        out = None
+        if name in self.clones.keys():
+            out = self.clones[name].tempers.tempers
+        return out
+
+Clones = Clonelib()
 
 
