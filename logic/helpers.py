@@ -32,6 +32,7 @@ class ScriptUpdaterObject:
     data:list
     char:str = None
     voice:str = None
+    mode:str = None
 
     def __post_init__(self):
         if self.char is None and self.voice is None:

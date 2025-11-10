@@ -179,8 +179,12 @@ class BaseCharTreeModel:
     _reg:dict = field(init=False,default_factory=dict)
 
     @property
-    def chars(self)->list:
-        return [k for k in self._reg]
+    def chars(self)->dict:
+        return self._reg
+
+    @property
+    def roles(self)->list:
+        return [x for x in self._reg]
 
     def get(self,charname:str):
         return self._reg[charname]
@@ -352,7 +356,7 @@ class TransformedScriptModel(SqlBase):
         for key,val in keyvals.items():
             if key == 'chars':
                 # print("CHARVAL :::: ",val)
-                self._chars = loads(val)
+                self._chars.from_db(val)
             elif key == 'script':
                 # print("SCRIPTVAL :::: ", val)
                 jst:list = loads(val)

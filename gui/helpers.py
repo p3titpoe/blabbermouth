@@ -9,56 +9,52 @@ class ScriptLineTk(ttk.Frame):
         super().__init__(master, **kwargs)
         self._listnr = 0
         self.config(borderwidth=2,relief="raised",width=1200,padding=5)
-        self.lbl_role = ttk.Label(self,text="Role :")
-        self.lbl_role.grid(column=0,row=0,sticky='nw')
-
+        ##### ROW
         self.lbl_voice = ttk.Label(self,text="Voice Model :")
-        self.lbl_voice.grid(column=2, row=0, sticky='nw')
-
         self.lbl_tmpr = ttk.Label(self,text="Voice Temper")
-        self.lbl_tmpr.grid(column=3, row=0, sticky='nw')
-
-
+        ##### ROW
+        self.lbl_role = ttk.Label(self,text="Role :")
         self.role = ttk.Combobox(self)
         self.role.state((['readonly']))
-        self.role.grid(column=0, row=1,sticky='nswe')
-
 
         self.voice = ttk.Combobox(self)
         self.voice.state(["readonly"])
         if cb_list is not None:
             self.voice.configure(values=cb_list)
         self.voice.bind('<<ComboboxSelected>>',self.switch_scriptline_voice)
-        self.voice.grid(column=2, row=1,sticky='nswe')
-
 
         self.temper = ttk.Combobox(self)
         self.temper.state(["readonly"])
-        self.temper.grid(column=3,row=1,sticky='nswe')
-
         self.lbl_tmpr = ttk.Label(self,text="")
-        self.lbl_tmpr.grid(column=4, row=1, sticky='ne')
-
+        ##### ROW
         self.speech = tk.Text(self, height=7)
-        self.speech.grid(column=0, row=2, columnspan=5,sticky='we')
-
+        ##### ROW
         self.btns = ttk.Frame(self)
         self.btn_rndr = ttk.Button(self.btns,text="Render")
         self.btn_save = ttk.Button(self.btns,text="Save")
         self.btn_save.grid(column=0, row=0, sticky='e')
         self.btn_rndr.grid(column=1, row=0, sticky='e')
+
+        ##### GRID LAYOUT
+        self.lbl_voice.grid(column=2, row=0, sticky='nw')
+        self.lbl_tmpr.grid(column=3, row=0, sticky='nw')
+        self.lbl_role.grid(column=0,row=1,sticky='nw')
+        self.role.grid(column=1, row=1,sticky='nw')
+        self.voice.grid(column=2, row=1,sticky='nswe')
+        self.temper.grid(column=3,row=1,sticky='nswe')
+        self.lbl_tmpr.grid(column=4, row=1, sticky='ne')
+        self.speech.grid(column=0, row=2, columnspan=5,sticky='we')
         self.btns.grid(column=4,row=3,sticky='e')
-
-
+        ##### GRID CONFIG
         self.rowconfigure(0,weight=1)
         self.rowconfigure(1,weight=1)
         self.rowconfigure(2,weight=2)
         self.rowconfigure(3,weight=2,minsize=10)
         self.columnconfigure(0, weight=1, minsize=50)
-        self.columnconfigure(1, weight=1, minsize=450)
+        self.columnconfigure(1, weight=1, minsize=510)
         self.columnconfigure(2, weight=1, minsize=50)
         self.columnconfigure(3, weight=1, minsize=50)
-        self.columnconfigure(4, weight=1, minsize=450)
+        self.columnconfigure(4, weight=1, minsize=510)
         # self.columnconfigure(2, weight=2, minsize=200)
 
     @property
@@ -98,6 +94,49 @@ class ScriptLineTk(ttk.Frame):
         new_role = self.role.get()
 
 
+
+class RoleLineTk(ttk.Frame):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self.config(borderwidth=2, relief="raised",padding=5)
+
+        ##### ROW
+        self.lbl_role = ttk.Label(self,text="Role :")
+        self.lbl_role.grid(column=1,row=0,sticky='ns')
+        self.lbl_voice = ttk.Label(self,text="VoiceClone :")
+        self.lbl_voice.grid(column=2,row=0,sticky='ns')
+
+        ##### ROW
+        self.role = ttk.Entry(self,state='readonly')
+        self.role.grid(column=0,row=1,sticky='we')
+        self.voice = ttk.Entry(self,state='readonly')
+        self.voice.grid(column=2,row=1,sticky='we')
+
+        ##### ROW
+        self.btns = ttk.Frame(self)
+        btns_w = 5
+        self.btn_rename_role = ttk.Button(self.btns,width=btns_w)
+        self.btn_rename_role.grid(column=0,row=1)
+        self.btn_switch_voice = ttk.Button(self.btns,width=btns_w)
+        self.btn_switch_voice.grid(column=1,row=1)
+        self.btn_del_role = ttk.Button(self.btns,width=btns_w)
+        self.btn_del_role.grid(column=2,row=1)
+
+        self.btns.grid(column=0, row=3, columnspan=3, sticky='w')
+
+        ###### GRID CONFIG
+        self.grid_rowconfigure(0,weight=1)
+        self.grid_rowconfigure(1,weight=1)
+        self.grid_rowconfigure(2,weight=1,minsize=10)
+        self.grid_rowconfigure(3,weight=1)
+        self.grid_columnconfigure(0,weight=1,minsize=50)
+        self.grid_columnconfigure(1,weight=1,minsize=30)
+        self.grid_columnconfigure(2,weight=1,minsize=50)
+        # self.grid_columnconfigure(3,weight=1,minsize=30)
+
+
+
+
 class CharaterLineTk(ttk.Frame):
     def __init__(self, master,char,voice, **kwargs):
         super().__init__(master, **kwargs)
@@ -123,10 +162,6 @@ class CharaterLineTk(ttk.Frame):
         self.rowconfigure(0,weight=1)
         self.rowconfigure(1,weight=1)
         self.rowconfigure(2,weight=3)
-
-
-
-
 
 def make_tempers_tab(master,voice)->ttk.Frame:
     win = ttk.Frame(master)
@@ -159,42 +194,3 @@ def make_tempers_tab(master,voice)->ttk.Frame:
     win.columnconfigure(2,weight=1,minsize=80)
     win.columnconfigure(3,weight=1,minsize=80)
     return win
-
-bg_color = "#FFFFFF"
-class VerticalScrolledFrame(ttk.Frame):
-    def __init__(self, parent, *args, **kw):
-        ttk.Frame.__init__(self, parent, *args, **kw)
-        # self.config(bg=bg_color,height=600,width=580,borderwidth=2)
-        # Create a canvas object and a vertical scrollbar for scrolling it.
-        vscrollbar = ttk.Scrollbar(self, orient='vertical')
-
-        vscrollbar.pack(fill='y', side='right', expand=False)
-        self.canvas = tk.Canvas(self, bd=0, bg='#33393b',highlightthickness=0,
-                                width=1200, height=1080,
-                                yscrollcommand=vscrollbar.set)
-        self.canvas.pack(side='left', fill='both', expand=True)
-        vscrollbar.config(command=self.canvas.yview)
-
-        # Reset the view
-        self.canvas.xview_moveto(0)
-        self.canvas.yview_moveto(0)
-
-        # Create a frame inside the canvas which will be scrolled with it.
-        self.interior = ttk.Frame(self.canvas)
-        self.interior.bind('<Configure>', self._configure_interior)
-        self.canvas.bind('<Configure>', self._configure_canvas)
-        self.interior_id = self.canvas.create_window(0, 0, window=self.interior,anchor='nw')
-
-    def _configure_interior(self, event):
-        # Update the scrollbars to match the size of the inner frame.qqw
-        size = (self.interior.winfo_reqwidth(), self.interior.winfo_reqheight())
-        self.canvas.config(scrollregion=(0, 0, size[0], size[1]))
-        self.canvas.yview_scroll(size[1],'units')
-        if self.interior.winfo_reqwidth() != self.canvas.winfo_width():
-            # Update the canvas's width to fit the inner frame.
-            self.canvas.config(width=self.interior.winfo_reqwidth())
-
-    def _configure_canvas(self, event):
-        if self.interior.winfo_reqwidth() != self.canvas.winfo_width():
-            # Update the inner frame's width to fill the canvas.
-            self.canvas.itemconfigure(self.interior_id, width=self.canvas.winfo_width())

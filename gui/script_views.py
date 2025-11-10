@@ -4,6 +4,7 @@ from logic.signaling import emit,subscribe
 from logic import db_models as models
 from logic.helpers import ScriptUpdaterObject
 from .helpers import ScriptLineTk, CharaterLineTk
+from .roles_view import RoleLineTk,RoleControl
 
 class CharView(ttk.Frame):
     def __init__(self, master,sc:models.TransformedScriptModel,charlib: models.Clonelib ,**kwargs):
@@ -24,19 +25,6 @@ class CharView(ttk.Frame):
         self.canva.config(bg='#33393b',yscrollcommand=self.sb.set)
         self.canva.pack(padx=5, pady=5, side='left',fill='both', expand=True)
 
-class RoleControl(ttk.Frame):
-    def __init__(self,master,sc:models.TransformedScriptModel,**kwargs):
-        super().__init__(master,**kwargs)
-
-        self.lbl_title = ttk.Label(self,text="Role Control")
-        self.lbl_title.grid(column=0, row=0,sticky='ns')
-        self.sep = ttk.Separator(self,orient="horizontal")
-        self.sep.grid(column=0,row=1, columnspan=3)
-
-        self.make_controls(sc)
-
-    def make_controls(self,sc:models.TransformedScriptModel):
-        print(sc.chars)
 
 
 class ScriptView(ttk.Frame):
@@ -56,7 +44,7 @@ class ScriptView(ttk.Frame):
         self.make_listing(sc)
         subscribe('scriptview-tmpr-list','script-inner-voice-switch',self.new_temper_list)
 
-    def make_listing(self,sc):
+    def make_listing(self,sc:models.TransformedScriptModel):
         for w in self.script.winfo_children():
             w.destroy()
 
@@ -68,11 +56,13 @@ class ScriptView(ttk.Frame):
                 item_gui = ScriptLineTk(self.script,cb_list=sc_voices)
                 item:models.ScriptLineModel = v
                 item_gui.listnr = item.linenr
-                item_gui.role.config(text=item.char)
+                item_gui.role.configure(values=sc.chars.roles)
+                r_idx = sc.chars.roles.index(item.char)
+                item_gui.role.current(r_idx)
                 item_gui.speech.insert(tk.END,item.speech)
 
                 #get + set the selected voicemodel id
-                vx_idx = sc_voices.index(sc.chars[item.char])
+                vx_idx = sc_voices.index(sc.chars.chars[item.char])
                 item_gui.voice.current(vx_idx)
 
                 #get + set the selected temper id
@@ -84,12 +74,13 @@ class ScriptView(ttk.Frame):
                     t_idx = tmprs.index(item.temper)
                 item_gui.temper.current(t_idx)
                 # print(item_gui.listnr)
-                item_gui.grid(column=0,row=k, pady=5, padx=5,sticky='nswe',)
+                item_gui.grid(column=0,row=k, pady=5, padx=5,sticky='nswe')
                 # item_gui.btn_rndr.configure(command=self.render)
                 item_gui.btn_rndr.bind('<Button-1>', self.render)
                 self.script.rowconfigure(k - 1, weight=1)
 
         self.canva.config(bg='#33393b',yscrollcommand=self.sb.set)
+        # self.
         # script.pack()
         # self.canva.pack(padx=5, pady=5, side='left',fill='both', expand=True)
         # self.sb.pack(side='left', fill="y")
@@ -98,9 +89,9 @@ class ScriptView(ttk.Frame):
         self.sb.grid(column=1, row=0,sticky='ns')
         self.rolectr.grid(column=2, row=0,sticky='nswe')
 
-        self.grid_columnconfigure(0,weight=2,minsize=1250)
-        self.grid_columnconfigure(1,weight=1)
-        self.grid_columnconfigure(2,weight=1,minsize=150)
+        self.grid_columnconfigure(0,weight=2,minsize=1450)
+        self.grid_columnconfigure(1,weight=0)
+        self.grid_columnconfigure(2,weight=1)
         self.grid_rowconfigure(0,weight=1,minsize=600)
 
 
