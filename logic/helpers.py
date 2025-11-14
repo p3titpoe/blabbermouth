@@ -1,5 +1,6 @@
 from dataclasses import dataclass,field
 from pathlib import Path
+from tkinter import PhotoImage
 
 main_dir = Path(__file__).parent.parent
 clones_dir = Path(f"{main_dir}/voice_clones")
@@ -12,6 +13,48 @@ def extract_voices()->list:
 
 def get_voice_clone(name:str)->str:
     return f"{clones_dir}/{name}.wav"
+
+#########################################################
+#
+# signal pass objects
+#
+########################################################
+def icon_set(name:str)->PhotoImage:
+    p= "/home/petrit/Code/voice_generator/gui/iconfont/"
+    file = f"{p}{name}.png"
+    rndr_img = PhotoImage(file=file)
+    return rndr_img
+
+@dataclass
+class ImageCache:
+    _reg:dict = field(init=False,default_factory=dict)
+    _path:str = "/home/petrit/Code/voice_generator/gui/iconfont/"
+
+    @property
+    def avaiable(self)->list[str]:
+        return [x for x in self._reg]
+
+    @property
+    def lib(self)->dict:
+        return self._reg
+
+    def get_image(self,name:str)->PhotoImage:
+        out:PhotoImage
+        if name not in self.avaiable:
+            out = self.load_img(name)
+        else:
+           out = self._reg[name]
+
+        return out
+
+    def load_img(self,name:str)->PhotoImage:
+        file = f"{self._path}{name}.png"
+        rndr_img = PhotoImage(file=file)
+        if name not in self._reg:
+            self._reg[name] = rndr_img
+        return self._reg[name]
+
+ImgCache = ImageCache()
 
 
 #########################################################
@@ -38,6 +81,16 @@ class ScriptUpdaterObject:
         if self.char is None and self.voice is None:
             exit("Chsr or voice havre to be set")
 
+@dataclass
+class SignalBusMsg:
+    event_name:str = None
+    data:list = None
+
+    def __post_init__(self):
+        if self.event_name is None:
+            exit("ScriptBusMsg needs a function name")
+        if self.data is None:
+            self.data = []
 
 
 

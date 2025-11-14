@@ -4,7 +4,7 @@ from tkinter import ttk
 from tkinter.simpledialog import askstring
 from tkinter.messagebox import showinfo,askyesno
 from logic.signaling import emit,subscribe
-from logic.helpers import ScriptUpdaterObject
+from logic.helpers import ScriptUpdaterObject,ImgCache
 
 
 
@@ -20,7 +20,7 @@ class CloneTempers(ttk.Frame):
         self._columns = ['label', 'cfg', 'exa', 'tmp']
         self._defaults = ['daname', 0.2, 0.4, 0.7]
 
-        self._make_heaaders()
+        # self._make_heaaders()
         #
         # self.frm_result = ttk.Frame(self,name="result")
         # self.frm_result.grid(column=0, row=1,columnspan=7)
@@ -31,37 +31,41 @@ class CloneTempers(ttk.Frame):
     def _make_heaaders(self):
         for i, c in enumerate(self._columns):
             tmprn = ttk.Label(self, text=c.upper())
-            tmprn.grid(column=i, row=0, )
+            tmprn.grid(column=i, row=0)
 
     def _make_table_row(self, master, line: models.VoiceTemperModel, row: int, new: bool = False):
+        print("MASTER OF TEMPER ROW  ",master)
         for i, h in enumerate(self._columns):
             attr = getattr(line, h)
 
             nr_cfg = ttk.Entry(master)
             nr_cfg.insert(tk.END, str(attr))
-            nr_cfg.bind('<KeyRelease>', self._changed)
-            nr_cfg.grid(column=i, row=row)
+            # nr_cfg.bind('<KeyRelease>', self._changed)
+            nr_cfg.grid(column=i, row=row,pady=2,padx=2)
 
-        tmpr_del = ttk.Button(self, text="X", command=lambda: self.delete_temper(row), )
-        # tmpr_del.bind('<Button-1>', self.delete_temper)
-        tmpr_del.grid(column=len(self._columns), row=row)
+        tmpr_r = ttk.Button(self, image=ImgCache.get_image('render'), command=lambda: self.test_temper(row))
+        tmpr_r.grid(column=len(self._columns), row=row)
 
-        tmpr_s = ttk.Button(self, text="+", command=lambda: self.save_temper(row))
+        tmpr_s = ttk.Button(self, image=ImgCache.get_image('save'), command=lambda: self.save_temper(row))
         tmpr_s.grid(column=len(self._columns) + 1, row=row)
 
-        tmpr_r = ttk.Button(self, text="T", command=lambda: self.test_temper(row))
-        tmpr_r.grid(column=len(self._columns) + 2, row=row)
+        tmpr_del = ttk.Button(self, image=ImgCache.get_image('tempers_delete'), command=lambda: self.delete_temper(row), )
+        # tmpr_del.bind('<Button-1>', self.delete_temper)
+        tmpr_del.grid(column=len(self._columns) + 2, row=row)
+
 
     def set_temperlib(self, vc: models.VoiceCloneModel):
         self._tmprs = vc.tempers
         self.make_table()
 
     def make_table(self, omit: int = None):
+        # print(self.winfo_name())
         tmp_list = [x for x in self._tmprs.tmprs]
         if omit is not None:
             tmp_list = [x for x in tmp_list if tmp_list.index(x) != omit]
 
         for w in self.winfo_children():
+            # print(w)
             w.destroy()
 
         self._make_heaaders()
@@ -69,10 +73,11 @@ class CloneTempers(ttk.Frame):
         for i, tmr in enumerate(tmp_list):
             self._make_table_row(self, tmr, i + 1)
 
-        self.btn_add = ttk.Button(self, text="New temper", command=self.add_temper)
+        self.btn_add = ttk.Button(self, text="New temper",image=ImgCache.get_image('tempers_add'), compound='left', command=self.add_temper)
         self.btn_add.grid(column=0, row=len(tmp_list) + 1)
 
         self._lastrow = len(tmp_list)
+        self._changed = True
 
     def _set_changed(self):
         self._changed = True
@@ -138,49 +143,73 @@ class CloneView(ttk.Frame):
         self.active_voice: models.VoiceCloneModel = None
         self.clones: models.Clonelib = clones
 
-        self.lbl_combo = ttk.Label(self, text="Choose Voice :")
+        self.lbl_combo = ttk.Label(self,image=ImgCache.get_image('voices'), text="Edit Voice:",compound='left')
         self.lbl_combo.grid(column=1, row=1, sticky="e")
 
         self.chooser = ttk.Combobox(self, values=[k for k in clones.clones])
         self.chooser.bind('<<ComboboxSelected>>', self.voice_sel)
         # self.chooser.bind('<<ComboboxS>>', self.voice_sel)
         self.chooser.state(["readonly"])
-        self.chooser.grid(column=2, row=1)
+        self.chooser.grid(column=2, row=1,sticky='w')
 
-        self.chooser.current(0)
-        vc = self.voice_sel(self.chooser)
-
-    def make_char(self):
         self.sep = ttk.Separator(self, orient=tk.HORIZONTAL)
-        self.sep.grid(column=1, row=2, columnspan=2, sticky="nswe")
 
         self.lbl_name = ttk.Label(self, text='Name :')
-        self.lbl_name.grid(column=1, row=3)
 
         self.charname = ttk.Entry(self, width=60)
         self.charname.bind('<FocusOut>', self.check_clonename)
-        self.charname.grid(column=2, row=3, sticky="w")
 
         self.lbl_desc = ttk.Label(self, text='Description :')
-        self.lbl_desc.grid(column=1, row=4)
 
         self.descr = ttk.Entry(self, width=60)
-        self.descr.grid(column=2, row=4, sticky="w")
 
         self.lbl_lan = ttk.Label(self, text="Language :")
-        self.lbl_lan.grid(column=1, row=5)
 
         self.lang = ttk.Entry(self)
-        self.lang.grid(column=2, row=5, sticky="w")
 
         self.sep2 = ttk.Separator(self, orient=tk.HORIZONTAL)
-        self.sep2.grid(column=1, row=6, columnspan=2, sticky="nswe")
 
-        self.lbl_tmprs = ttk.Label(self, text="Tempers :")
-        self.lbl_tmprs.grid(column=1, row=7)
+        self.lbl_tmprs = ttk.Label(self, text="Tempers :",image=ImgCache.get_image('tempers'),compound='left')
         self.tmprs = CloneTempers(self)
-        self.tmprs.grid(column=2, row=8)
 
+        self.voice_btns = ttk.Frame(self)
+        self.btn_add_voice = ttk.Button(self.voice_btns,
+                                        image=ImgCache.get_image('voices_add'),
+                                        text='Add Voice',
+                                        compound='left',
+                                        command=self.new_voice)
+        self.btn_save_voice = ttk.Button(self.voice_btns,
+                                         image=ImgCache.get_image('save'),
+                                         text='Save Voice',
+                                         compound='left',
+                                         command=lambda : self.clones.by_name(self.chooser.get()).save())
+
+        self.btn_delete_voice = ttk.Button(self.voice_btns,
+                                         image=ImgCache.get_image('voices_delete'),
+                                         text='Delete Voice',
+                                         compound='left')
+        self.btn_add_voice.grid(column=1,row=0)
+        self.btn_save_voice.grid(column=2,row=0)
+        self.btn_delete_voice.grid(column=3,row=0)
+        self.voice_btns.grid_columnconfigure(0,weight=1,minsize=250)
+        self.voice_btns.grid_columnconfigure(1,weight=1,minsize=50)
+        self.voice_btns.grid_columnconfigure(2,weight=1,minsize=50)
+        self.voice_btns.grid_columnconfigure(3,weight=1,minsize=50)
+
+
+        ##### Grid LAyout
+        self.sep.grid(column=1, row=2, columnspan=2, sticky="nswe")
+        self.lbl_name.grid(column=1, row=3,sticky='e')
+        self.charname.grid(column=2, row=3, sticky="w")
+        self.lbl_desc.grid(column=1, row=4,sticky='e')
+        self.descr.grid(column=2, row=4, sticky="w")
+        self.lbl_lan.grid(column=1, row=5,sticky='e')
+        self.lang.grid(column=2, row=5, sticky="w")
+        self.lbl_tmprs.grid(column=1, row=6,sticky='e')
+        self.tmprs.grid(column=2, row=7,sticky='w')
+        self.sep2.grid(column=1, row=8, columnspan=2, sticky="we")
+        self.voice_btns.grid(column=1,row=9,columnspan=2,sticky='e')
+        ###### Grid config
         self.columnconfigure(0, weight=3, minsize=150)
         self.columnconfigure(1, weight=1, minsize=100)
         self.columnconfigure(2, weight=1, minsize=200)
@@ -192,8 +221,13 @@ class CloneView(ttk.Frame):
         self.rowconfigure(4, minsize=50)
         self.rowconfigure(5, minsize=50)
         self.rowconfigure(6, minsize=60)
-        self.rowconfigure(7, minsize=60)
-        self.rowconfigure(8, minsize=70)
+        self.rowconfigure(7, minsize=80)
+        self.rowconfigure(8, minsize=50)
+        self.rowconfigure(9, minsize=50)
+
+        self.chooser.current(0)
+        vc = self.voice_sel(self.chooser)
+
 
     def voice_sel(self, event):
         if isinstance(event, ttk.Combobox):
@@ -202,7 +236,8 @@ class CloneView(ttk.Frame):
             cb: ttk.Combobox = event.widget
 
         vc: models.VoiceCloneModel = self.clones.by_name(cb.get())
-        self.make_char()
+        # if not isinstance(self.tmprs,CloneTempers):
+        #     self.make_char()
         self.active_voice = self.clones.clones[vc.name]
         self.charname.delete(0, tk.END)
         self.descr.delete(0, tk.END)
@@ -210,6 +245,7 @@ class CloneView(ttk.Frame):
         self.charname.insert(tk.END, vc.name)
         self.descr.insert(tk.END, vc.descr)
         self.lang.insert(tk.END, vc.lang)
+        # self.tmprs = CloneTempers(self)
         self.tmprs.set_temperlib(vc)
 
     def check_clonename(self, event):
@@ -225,4 +261,18 @@ class CloneView(ttk.Frame):
                 models.Clones._clones = nu_reg
                 self.chooser.configure(values=[x for x in models.Clones.clones])
                 self.chooser.current(old_idx)
+
+    def new_voice(self):
+        new_voice_name = askstring('New Voice','New voice name')
+        if new_voice_name not in models.Clones.clones_list:
+            cvc = models.VoiceCloneModel(name=new_voice_name,descr="def",file_path=new_voice_name,lang='eng')
+            models.Clones.add_vc(cvc)
+            vt = models.VoiceTemperModel(label='normal',cfg=0.2,exa=0.5,tmp=0.7)
+            models.Clones.clones[new_voice_name].tempers.add(vt)
+            models.Clones.clones[new_voice_name].save()
+            self.chooser.configure(values=models.Clones.clones_list)
+            newe_pos = models.Clones.clones_list.index(new_voice_name)
+            self.chooser.current(newe_pos)
+            self.voice_sel(self.chooser)
+
 

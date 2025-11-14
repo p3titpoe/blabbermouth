@@ -2,8 +2,9 @@ import tkinter as tk
 from tkinter import ttk
 from logic.signaling import emit,subscribe
 from logic import db_models as models
-from logic.helpers import ScriptUpdaterObject
+from logic.helpers import ScriptUpdaterObject,ImgCache
 from .helpers import RoleLineTk
+from .main_menu import ConetxtMenu
 
 class RoleControl(ttk.Frame):
     def __init__(self,master,sc:models.TransformedScriptModel,**kwargs):
@@ -11,7 +12,7 @@ class RoleControl(ttk.Frame):
         self.roleslist = sc._chars
         print("******",sc)
 
-        self.lbl_title = ttk.Label(self,text="Role Control")
+        self.lbl_title = ttk.Label(self,image=ImgCache.get_image('roles'),text="Role Control",compound='left')
         self.lbl_title.grid(column=0, row=0,sticky='ns')
         # self.sep = ttk.Separator(self,orient="horizontal")
         # self.sep.grid(column=0,row=1, sticky="we")
@@ -20,14 +21,29 @@ class RoleControl(ttk.Frame):
         self.rolectrl.grid(column=0,row=2,sticky="w")
 
         self.grid_columnconfigure(0,weight=1,minsize=10)
-        # self.grid_columnconfigure(0,weight=1)
-        # self.grid_columnconfigure(0,weight=1)
+        subscribe(f'rolectrl-roles', 'role-rename', self.rename_role)
 
+    def contxt_menu(self,event):
+        # print(event)
+        www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
+        print(www.winfo_name())
+        cm =ConetxtMenu(self,www.winfo_name())
+        cm.post(event.x_root, event.y_root)
 
+    def rename_role(self,sco:ScriptUpdaterObject):
+        new_reg = {k if k != sco.char else sco.data[0] : v for k,v in self.roleslist.chars.items() }
+        self.roleslist._reg = new_reg
+        ssco = ScriptUpdaterObject(data=self.roleslist.roles,char=sco.char)
+        emit('script-update-roles',roles=ssco)
 
     def make_controls(self,sc:models.TransformedScriptModel):
         cnt=0
         for role,voice in sc.chars.chars.items():
             rl = RoleLineTk(self.rolectrl)
+            rl.bind("<Button-3>",self.contxt_menu)
+            rl.role.configure(text=role)
+            v_idx = models.Clones.clones_list.index(voice)
+            rl.voices.configure(values=models.Clones.clones_list)
+            rl.voices.current(v_idx)
             rl.grid(column=0,row=cnt)
             cnt += 1

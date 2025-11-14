@@ -1,5 +1,7 @@
 import tkinter as tk
+from logic.signaling import subscribe,emit
 from logic.fs_acces import open_file,save_file
+from logic.helpers import SignalBusMsg,ImgCache
 
 class FileMenu(tk.Menu):
     def __init__(self, master, **kwargs):
@@ -9,8 +11,8 @@ class FileMenu(tk.Menu):
         self.add_command(label='New Project from text',command=self.new_from_txt)
         self.add_command(label='New Empty Project',command=self.new_empty)
         self.add_separator()
-        self.add_command(label='Export to text',command=self.export_text)
-        self.add_command(label='Export to ..',command=self.export_mod)
+        self.add_command(label='Export to text',command=self.export_text,image=ImgCache.get_image('script_export_to_txt'),compound='left')
+        self.add_command(label='Export to ..',command=self.export_mod,image=ImgCache.get_image('script_export'),compound='left')
         self.add_separator()
 
         self.add_command(label='Settings',command=self.show_settings)
@@ -36,8 +38,8 @@ class EditMenu(tk.Menu):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
 
-        self.add_command(label='Add new voice clone',command=self.add_clone)
-        self.add_command(label='Add new character',command=self.add_character)
+        self.add_command(label='Add new Voice',command=self.add_clone,)
+        self.add_command(label='Add new Role',command=self.add_character)
         self.add_separator()
         self.add_command(label='Add line to script',command=self.add_line_to_script)
 
@@ -51,13 +53,68 @@ class EditMenu(tk.Menu):
     def add_character(self):
         pass
 
-
-
 class MainMenuBar(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
         self.add_cascade(label='File', menu=FileMenu(self))
         self.add_cascade(label='Edit', menu=EditMenu(self))
+
+
+class ConetxtMenu(tk.Menu):
+    def __init__(self, master, who:str, **kwargs):
+        super().__init__(master, **kwargs)
+        self.config(tearoff=False)
+
+        if who=='script':
+            self._add_script_commands()
+
+        elif who.find('line') == 7:
+            self._add_script_commands()
+            self.add_command(label='Delete Scriptline',image=ImgCache.get_image('line_delete'),compound='left', command=lambda: self.delete_scriptline(who))
+
+        elif who == 'rolectrl' or who.find('line') == 5:
+            self.add_command(label='Add Role', command=self.add_role, image= ImgCache.get_image('roles_add'),compound='left')
+            self.add_command(label='Delete Role', command=self.delete_role, image= ImgCache.get_image('roles_delete'),compound='left')
+
+        else:
+            if isinstance(who,str):
+                print(who.find('line'))
+
+        self.add_separator()
+        self.add_command(label='Save Script',image=ImgCache.get_image('save') ,command=self.save_script,compound='left')
+        self.add_command(label='Export Script', image=ImgCache.get_image('script_export') ,command=self.export_script,compound='left')
+
+        self.bind("<Leave>",self.mouse_out)
+
+    def _add_script_commands(self):
+        self.add_command(label='Add Line',image=ImgCache.get_image('line_add'),compound='left', command=self.add_scriptline)
+
+    def mouse_out(self,event):
+        self.destroy()
+
+    def save_script(self):
+        msg = SignalBusMsg('script_save')
+        emit('script-event-bus',msg=msg)
+
+    def export_script(self):
+        msg = SignalBusMsg('script_export')
+        emit('script-event-bus',msg=msg)
+
+    def add_scriptline(self):
+        msg = SignalBusMsg('line_add')
+        emit('script-event-bus', msg=msg)
+
+    def delete_scriptline(self,who:str):
+        msg = SignalBusMsg('line_delete',[who])
+        emit('script-event-bus', msg=msg)
+
+    def add_role(self):
+        msg = SignalBusMsg('line_add')
+        emit('script-event-bus', msg=msg)
+
+    def delete_role(self):
+        pass
+
 
 

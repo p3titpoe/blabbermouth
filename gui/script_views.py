@@ -1,8 +1,10 @@
 import tkinter as tk
 from tkinter import ttk
+from tkinter.messagebox import askyesno,showinfo
+from .main_menu import ConetxtMenu
 from logic.signaling import emit,subscribe
 from logic import db_models as models
-from logic.helpers import ScriptUpdaterObject
+from logic.helpers import ScriptUpdaterObject,SignalBusMsg
 from .helpers import ScriptLineTk, CharaterLineTk
 from .roles_view import RoleLineTk,RoleControl
 
@@ -31,18 +33,29 @@ class ScriptView(ttk.Frame):
     def __init__(self, master, sc,clones,**kwargs):
         super().__init__(master, **kwargs)
         self.configure(padding=[5,0])
+        self._ts:models.TransformedScriptModel = sc
         self.canva = tk.Canvas(self)
-        self.rolectr = RoleControl(self, sc)
+        self.rolectr = RoleControl(self, sc,name="rolectrl")
+        self.rolectr.bind("<Button-3>",self.contxt_menu)
+
         self.sb = ttk.Scrollbar(self,command=self.canva.yview )
-        self.script = ttk.Frame(master=self.canva,name="lsiting")
+        self.script = ttk.Frame(master=self.canva,name="script")
         self.script.bind(
             "<Configure>",
             lambda e: self.canva.configure(scrollregion=self.canva.bbox("all"))
         )
+        self.script.bind("<Button-3>",self.contxt_menu)
         self.canva.create_window(0,0,anchor="nw", window=self.script)
 
         self.make_listing(sc)
         subscribe('scriptview-tmpr-list','script-inner-voice-switch',self.new_temper_list)
+
+    def contxt_menu(self,event):
+        print(event)
+        www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
+        print(www.winfo_name())
+        cm =ConetxtMenu(self,www.winfo_name())
+        cm.post(event.x_root, event.y_root)
 
     def make_listing(self,sc:models.TransformedScriptModel):
         for w in self.script.winfo_children():
@@ -54,6 +67,7 @@ class ScriptView(ttk.Frame):
         for k,v in sc.script.listing.items():
 
                 item_gui = ScriptLineTk(self.script,cb_list=sc_voices)
+                item_gui.bind("<Button-3>",self.contxt_menu)
                 item:models.ScriptLineModel = v
                 item_gui.listnr = item.linenr
                 item_gui.role.configure(values=sc.chars.roles)
@@ -94,6 +108,50 @@ class ScriptView(ttk.Frame):
         self.grid_columnconfigure(2,weight=1)
         self.grid_rowconfigure(0,weight=1,minsize=600)
 
+        subscribe(f"Scriptview-{self._ts.sid}",'script-event-bus',self._dispatch)
+
+    def _dispatch(self,msg:SignalBusMsg):
+        skel = {'line_add': self.line_add,
+                'line_delete': self.line_delete,
+                'script_save':self.script_save,
+                'script_export':self.script_export,
+                'role_add':self.role_add}
+        if msg.event_name in skel:
+            skel[msg.event_name](data=msg.data)
+        # print(obj,func)
+
+    def line_add(self,data:list):
+        print(data)
+
+    def line_delete(self,data:list):
+        print(data)
+        lines = {w._listnr:w for w in self.script.winfo_children()}
+        nr:str = data[0][-1]
+        out = 0
+        if nr.isalpha():
+            out = 1
+        else:
+            out = int(nr)
+
+        dlg = askyesno("Line Delete",f"Do you really want to delete line {out}")
+        if dlg:
+            w = lines[out]
+            w.destroy()
+
+
+    def script_save(self,data:list):
+        for w in self.script.winfo_children():
+            print(w.winfo_name())
+        # self._ts.save()
+        showinfo('Save successful!',f"Script {self._ts.label} has been saved.")
+
+    def script_export(self,data:list):
+        print(data)
+
+
+    def role_add(self,data:list):
+        print(data)
+
 
     def new_temper_list(self,clonename:str):
         sco = ScriptUpdaterObject(data=models.Clones.temper_by_name(clonename),voice=clonename)
@@ -101,7 +159,7 @@ class ScriptView(ttk.Frame):
 
     def render(self,event):
         w:ScriptLineTk = event.widget.grid_info()['in']
-        print(w.listnr)
+        print(w)
 
     def update_line(self,nmbr:int):
         pass

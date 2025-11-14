@@ -390,7 +390,7 @@ class TransformedScriptModel(SqlBase):
         else:
             fds['sid'] = self.sid
             print("FDS __ ::",fds)
-            # self._save(kvals=fds,checkcol='sid')
+            self._save(kvals=fds,checkcol='sid')
 
     def render(self,line:ScriptLineModel):
         pass
@@ -414,6 +414,15 @@ class Clonelib:
     @property
     def clones(self)->dict:
         return self._clones
+
+    @property
+    def clones_list(self)->list:
+        return [x for x in self._clones]
+
+    def add_vc(self,vc:VoiceCloneModel):
+        if vc.name not in self.clones_list:
+            vc.save()
+            self._clones = make_clones()
 
     def by_name(self,name:str)->VoiceCloneModel:
         out = None
