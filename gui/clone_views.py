@@ -182,7 +182,7 @@ class CloneView(ttk.Frame):
                                          image=ImgCache.get_image('save'),
                                          text='Save Voice',
                                          compound='left',
-                                         command=lambda : self.clones.by_name(self.chooser.get()).save())
+                                         command=self.save_voice)
 
         self.btn_delete_voice = ttk.Button(self.voice_btns,
                                          image=ImgCache.get_image('voices_delete'),
@@ -275,4 +275,12 @@ class CloneView(ttk.Frame):
             self.chooser.current(newe_pos)
             self.voice_sel(self.chooser)
 
-
+    def save_voice(self):
+        v = self.chooser.get()
+        vc = self.clones.by_name(v)
+        trans = {'name':self.charname.get(),
+                 'lang': self.lang.get(),
+                 'descr':self.descr.get()}
+        for k,v in trans.items():
+            setattr(vc,k,v)
+        vc.save()

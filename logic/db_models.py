@@ -40,7 +40,6 @@ class VoiceTemperModel(SqlBase):
     def remove(self):
         self._del(self.sid,'sid')
 
-
 @dataclass
 class  TemperLibrary:
     cloneid:int = None
@@ -86,7 +85,6 @@ class  TemperLibrary:
 
             del self._tmpr_lib[name]
 
-
 @dataclass
 class VoiceCloneModel(SqlBase):
     """
@@ -116,8 +114,6 @@ class VoiceCloneModel(SqlBase):
         data = fetch_data(qry,True)
         self._tempers.cloneid = self.sid
         self._tempers.from_db(data)
-        # print("TMP   ",self._tempers)
-        # print(self._tempers)
 
     def __post_db_creation__(self):
         self._make_temper_lib()
@@ -136,11 +132,11 @@ class VoiceCloneModel(SqlBase):
             self._create(fds)
         else:
             fds = {k:v for k,v in self._keypairs().items() if k not in ['_table','_tempers']}
+            print("VC :: ",fds)
             self._save(kvals=fds,checkcol='sid')
 
         for vb in self._tempers.tmprs:
             vb.save()
-
 
 @dataclass
 class ScriptLineModel:
@@ -172,7 +168,6 @@ class ScriptLineModel:
 
     def save(self)->str:
         return dumps({'linenr':self.linenr,'char':self.char,'temper':self.temper,'speech':self.sanitize_speech()})
-
 
 @dataclass
 class BaseCharTreeModel:
