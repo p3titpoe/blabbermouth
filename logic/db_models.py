@@ -423,6 +423,10 @@ class Clonelib:
             self._clones = make_clones()
 
     def delete_clone(self,name:str):
+        vc:VoiceCloneModel = self._clones[name]
+        for t in vc.tempers.tempers:
+            vt = vc.tempers.by_name(t)
+            vt.remove()
         self._clones[name].remove()
         del self._clones[name]
 

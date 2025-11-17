@@ -1,6 +1,6 @@
 import tkinter as tk
 from logic.signaling import subscribe,emit
-from logic.fs_acces import open_file,save_file
+from logic.fs_acces import open_scriptfile,save_txt_file
 from logic.helpers import SignalBusMsg,ImgCache
 
 class FileMenu(tk.Menu):
