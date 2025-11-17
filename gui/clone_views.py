@@ -187,7 +187,8 @@ class CloneView(ttk.Frame):
         self.btn_delete_voice = ttk.Button(self.voice_btns,
                                          image=ImgCache.get_image('voices_delete'),
                                          text='Delete Voice',
-                                         compound='left')
+                                         compound='left',
+                                         command=self.delete_voice)
         self.btn_add_voice.grid(column=1,row=0)
         self.btn_save_voice.grid(column=2,row=0)
         self.btn_delete_voice.grid(column=3,row=0)
@@ -266,7 +267,7 @@ class CloneView(ttk.Frame):
         new_voice_name = askstring('New Voice','New voice name')
         if new_voice_name not in models.Clones.clones_list:
             cvc = models.VoiceCloneModel(name=new_voice_name,descr="def",file_path=new_voice_name,lang='eng')
-            models.Clones.add_vc(cvc)
+            models.Clones.add_clone(cvc)
             vt = models.VoiceTemperModel(label='normal',cfg=0.2,exa=0.5,tmp=0.7)
             models.Clones.clones[new_voice_name].tempers.add(vt)
             models.Clones.clones[new_voice_name].save()
@@ -284,3 +285,11 @@ class CloneView(ttk.Frame):
         for k,v in trans.items():
             setattr(vc,k,v)
         vc.save()
+
+    def delete_voice(self):
+        sel  = self.chooser.get()
+        sel_pos = self.clones.clones_list.index(sel)
+        self.clones.delete_clone(sel)
+        self.chooser.configure(values=self.clones.clones_list)
+        self.chooser.current(sel_pos)
+        showinfo("Voice action",f"{sel} deleted")

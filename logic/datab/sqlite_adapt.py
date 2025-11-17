@@ -155,6 +155,7 @@ def update_data(table: str, kvals: dict, checkcol = "id"):
 def delete_data(table:str, sid:int,chkcol = 'id')->None:
     ptr = ADAPTER.db_c
     sql = f"DELETE FROM {table} WHERE {chkcol} = ?"
+    print(sql)
     res = ptr.execute(sql,[sid])
     return res
 

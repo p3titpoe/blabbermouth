@@ -138,6 +138,9 @@ class VoiceCloneModel(SqlBase):
         for vb in self._tempers.tmprs:
             vb.save()
 
+    def remove(self):
+        self._del(sid=self.sid,chkcol='sid')
+
 @dataclass
 class ScriptLineModel:
     linenr:int = None
@@ -414,10 +417,14 @@ class Clonelib:
     def clones_list(self)->list:
         return [x for x in self._clones]
 
-    def add_vc(self,vc:VoiceCloneModel):
+    def add_clone(self, vc:VoiceCloneModel):
         if vc.name not in self.clones_list:
             vc.save()
             self._clones = make_clones()
+
+    def delete_clone(self,name:str):
+        self._clones[name].remove()
+        del self._clones[name]
 
     def by_name(self,name:str)->VoiceCloneModel:
         out = None
