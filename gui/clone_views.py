@@ -296,9 +296,9 @@ class CloneView(ttk.Frame):
         if new_voice_name not in models.Clones.clones_list:
             cvc = models.VoiceCloneModel(name=new_voice_name,descr="def",file_path=new_voice_name,lang='eng')
             models.Clones.add_clone(cvc)
+            models.Clones.clones[new_voice_name].save()
             vt = models.VoiceTemperModel(label='normal',cfg=0.2,exa=0.5,tmp=0.7)
             models.Clones.clones[new_voice_name].tempers.add(vt)
-            models.Clones.clones[new_voice_name].save()
             self.chooser.configure(values=models.Clones.clones_list)
             newe_pos = models.Clones.clones_list.index(new_voice_name)
             self.chooser.current(newe_pos)
@@ -342,6 +342,7 @@ class CloneView(ttk.Frame):
         if mb:
             self.clones.delete_clone(sel)
             self.chooser.configure(values=self.clones.clones_list)
+            self.chooser.current(sel_pos)
             self.voice_sel(self.chooser)
             sco = ScriptUpdaterObject(data=self.clones.clones_list, char=sel)
             emit('script-update-voices',voices=sco)
