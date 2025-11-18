@@ -77,7 +77,6 @@ class ScriptLineTk(ttk.Frame):
         self._listnr = value
         self._make_subs()
 
-
     def _make_subs(self):
         sig.subscribe(f'scriptline-{self.listnr}-tempers', 'script-update-tempers', self.update_tempers)
         sig.subscribe(f'scriptline-{self.listnr}-voices', 'script-update-voices', self.update_voices)
@@ -86,12 +85,17 @@ class ScriptLineTk(ttk.Frame):
         sig.subscribe(f'scriptline-{self.listnr}-roles-i','script-event-bus',self._on_internal_role_switch)
 
     def _on_save_button(self):
-        scl =ScriptLineModel()
+        scl = self.collect_to_Scripline()
+        self.master.master.master._ts.script.update(self._listnr,scl)
+        sig.emit('script-event-bus',msg = SignalBusMsg(event_name='script_save',data=[True]))
+
+    def collect_to_Scripline(self) -> ScriptLineModel:
+        scl = ScriptLineModel()
         scl.linenr = self._listnr
         scl.char = self.role.get()
         scl.temper = self.temper.get()
         scl.speech = self.speech.get("1.0", "end-1c")
-        self.master.master.master._ts.script.update(self._listnr,scl)
+        return scl
 
     def switch_scriptline_voice(self,event):
         new_voice = self.voice.get()
@@ -102,7 +106,6 @@ class ScriptLineTk(ttk.Frame):
         olidx = self.role.current()
         self.role.configure(values=roles.data)
         self.role.current(olidx)
-
 
     def update_tempers(self,tmprs:ScriptUpdaterObject):
         if tmprs.voice == self.voice.get():
@@ -148,12 +151,12 @@ class ScriptLineTk(ttk.Frame):
             self.temper.configure(values=tmprs)
             self.temper.current(0)
 
-
     def _on_destroy(self,event):
         sig.unsubscribe(f'scriptline-{self.listnr}-tempers')
         sig.unsubscribe(f'scriptline-{self.listnr}-voices')
         sig.unsubscribe(f'scriptline-{self.listnr}-roles')
         sig.unsubscribe(f'scriptline-{self.listnr}-roles-sw')
+        sig.unsubscribe(f'scriptline-{self.listnr}-roles-i')
         self.destroy()
 
 

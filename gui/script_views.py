@@ -1,9 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter.messagebox import askyesno,showinfo
-
-from sympy.polys.matrices.dense import ddm_iinv
-
 from .main_menu import ConetxtMenu
 from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
 from logic import db_models as models
@@ -53,6 +50,19 @@ class ScriptView(ttk.Frame):
 
         subscribe('scriptview-tmpr-list','script-inner-voice-switch',self.new_temper_list)
 
+    def _dispatch(self,msg:SignalBusMsg):
+        skel = {'line_add': self.line_add,
+                'line_delete': self.line_delete,
+                'script_save':self.script_save,
+                'script_export':self.script_export,
+                'script_clear':self.script_clear,
+                'script_reload':self.script_reload,
+                'role_add':self.role_add,
+                'line-role-switch':self.line_role_switch}
+        if msg.event_name in skel:
+            skel[msg.event_name](data=msg.data)
+        # print(obj,func)
+
     def contxt_menu(self,event):
         www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
         cm =ConetxtMenu(self,www.winfo_name())
@@ -73,41 +83,10 @@ class ScriptView(ttk.Frame):
         sc_voices = [k for k in models.Clones.clones]
         cnt = 1
         for k,v in self._tsc.script.listing.items():
-
-                item_gui = ScriptLineTk(self.script,cb_list=sc_voices)
-                item_gui.bind("<Button-3>",self.contxt_menu)
-                item:models.ScriptLineModel = v
-                item_gui.set_listnr(item.linenr)
-                item_gui.role.configure(values=self._tsc.chars.roles)
-                r_idx = self._tsc.chars.roles.index(item.char)
-                item_gui.role.current(r_idx)
-                item_gui.speech.insert(tk.END,item.speech)
-
-                #get + set the selected voicemodel id
-                vx_idx = sc_voices.index(self._tsc.chars.chars[item.char])
-                item_gui.voice.current(vx_idx)
-
-                #get + set the selected temper id
-                tmprs = models.Clones.temper_by_name(sc_voices[vx_idx])
-                # print(tmprs, sc.chars[item.char])
-                item_gui.temper.configure(values=tmprs)
-                t_idx = 0
-                if item.temper in tmprs:
-                    t_idx = tmprs.index(item.temper)
-                item_gui.temper.current(t_idx)
-                # print(item_gui.listnr)
-                item_gui.grid(column=0,row=k, pady=5, padx=5,sticky='nswe')
-                # item_gui.btn_rndr.configure(command=self.render)
-                item_gui._old_role = item_gui.role.get()
-                item_gui.btn_rndr.bind('<Button-1>', self.render)
-                self.script.rowconfigure(k - 1, weight=1)
+                dd = {'db':v,'k':k}
+                self.line_add([dd])
 
         self.canva.config(bg='#33393b',yscrollcommand=self.sb.set)
-        # self.
-        # script.pack()
-        # self.canva.pack(padx=5, pady=5, side='left',fill='both', expand=True)
-        # self.sb.pack(side='left', fill="y")
-        # self.rolectr.pack(side='left', fill='both')
         self.canva.grid(column=0,row=0,sticky='nswe')
         self.sb.grid(column=1, row=0,sticky='ns')
         self.rolectr.grid(column=2, row=0,sticky='nswe')
@@ -119,24 +98,9 @@ class ScriptView(ttk.Frame):
 
         self.chk_sub()
 
-
     def on_destroy(self,event):
         unsubscribe(f"Scriptview-{self._ts.sid}")
         unsubscribe('scriptview-tmpr-list')
-
-
-    def _dispatch(self,msg:SignalBusMsg):
-        skel = {'line_add': self.line_add,
-                'line_delete': self.line_delete,
-                'script_save':self.script_save,
-                'script_export':self.script_export,
-                'script_clear':self.script_clear,
-                'script_reload':self.script_reload,
-                'role_add':self.role_add,
-                'line-role-switch':self.line_role_switch}
-        if msg.event_name in skel:
-            skel[msg.event_name](data=msg.data)
-        # print(obj,func)
 
     def line_add(self,data:list):
         scriptlib = self._ts.script
@@ -154,7 +118,7 @@ class ScriptView(ttk.Frame):
             k = data[0]['k']
 
         item_gui.bind("<Button-3>", self.contxt_menu)
-        # item_gui.listnr = item.linenr
+        item_gui.set_listnr(item.linenr)
         item_gui.role.configure(values=self._tsc.chars.roles)
         r_idx = self._tsc.chars.roles.index(item.char)
         item_gui.role.current(r_idx)
@@ -202,10 +166,19 @@ class ScriptView(ttk.Frame):
             w.destroy()
 
     def script_save(self,data:list):
+        silent = False
+        if len(data)==1 and isinstance(data[0],bool):
+            silent = data[0]
         for w in self.script.winfo_children():
-            print(w.winfo_name())
-        # self._ts.save()
-        showinfo('Save successful!',f"Script {self._ts.label} has been saved.")
+            dd:models.ScriptLineModel = w.collect_to_Scripline()
+            self._ts.script.update(dd.linenr,dd)
+        msg = f"Script {self._ts.label} has been saved."
+        if not self._ts.save():
+            msg = (f"Script {self._ts.label} has not been saved."
+                   f"\nPlease check the log")
+
+        if not silent:
+            showinfo('Info',msg)
 
     def script_export(self,data:list):
         print(data)

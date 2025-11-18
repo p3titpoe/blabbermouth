@@ -374,21 +374,24 @@ class TransformedScriptModel(SqlBase):
             self._script.add(line)
             self._chars.add(v['char'])
 
-    def save(self):
+    def save(self)->bool:
         fds = {'chars': self._chars.save(),
                'script':self._script.save()}
         label = "description needed"
         if self.label is not None:
             label = self.label
         fds['label'] = label
-
+        out = False
         if self.sid is None:
             print("FDS ** ::",fds)
             self._create(fds,['chars','script'])
+            out = True
         else:
             fds['sid'] = self.sid
             print("FDS __ ::",fds)
             self._save(kvals=fds,checkcol='sid')
+            out = True
+        return out
 
     def render(self,line:ScriptLineModel):
         pass
