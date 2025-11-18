@@ -2,26 +2,43 @@ import tkinter as tk
 from logic.signaling import subscribe,emit
 from logic.fs_acces import open_scriptfile,save_txt_file
 from logic.helpers import SignalBusMsg,ImgCache
+from logic.db_models import get_script_list
+
+
+class RecentFiles(tk.Menu):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self.config(tearoff=False)
+        for x in get_script_list():
+            self.add_command(label=x[1],command=lambda :master.open_script(x[0]))
 
 class FileMenu(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
-
-        self.add_command(label='New Project from text',command=self.new_from_txt)
-        self.add_command(label='New Empty Project',command=self.new_empty)
+        self.add_command(label='Open Script', command=self.new_from_txt)
+        self.add_cascade(label='Recent...', menu=RecentFiles(self))
+        self.add_separator()
+        self.add_command(label='New Script from text',command=self.new_from_txt)
+        self.add_command(label='New Script Project',command=self.new_empty)
+        self.add_separator()
+        self.add_command(label='Save Script', command=self.new_from_txt)
+        self.add_command(label='Save As Script', command=self.new_from_txt)
         self.add_separator()
         self.add_command(label='Export to text',command=self.export_text,image=ImgCache.get_image('script_export_to_txt'),compound='left')
         self.add_command(label='Export to ..',command=self.export_mod,image=ImgCache.get_image('script_export'),compound='left')
         self.add_separator()
 
         self.add_command(label='Settings',command=self.show_settings)
-        self.add_command(label='Exit',command=master.destroy)
+        self.add_command(label='Exit',command=master.master.destroy)
 
     def new_from_txt(self):
         pass
 
     def new_empty(self):
+        pass
+
+    def open_script(self,sid:int):
         pass
 
     def show_settings(self):
@@ -84,6 +101,10 @@ class ConetxtMenu(tk.Menu):
         self.add_separator()
         self.add_command(label='Save Script',image=ImgCache.get_image('save') ,command=self.save_script,compound='left')
         self.add_command(label='Export Script', image=ImgCache.get_image('script_export') ,command=self.export_script,compound='left')
+        self.add_separator()
+        self.add_command(label='Reload Script',image=ImgCache.get_image('rename'),compound='left', command= self.reload_script)
+        self.add_separator()
+        self.add_command(label='Clear Script',image=ImgCache.get_image('save') ,command=self.clear_script,compound='left')
 
         self.bind("<Leave>",self.mouse_out)
 
@@ -111,6 +132,14 @@ class ConetxtMenu(tk.Menu):
 
     def add_role(self):
         msg = SignalBusMsg('line_add')
+        emit('script-event-bus', msg=msg)
+
+    def clear_script(self):
+        msg = SignalBusMsg('script_clear')
+        emit('script-event-bus', msg=msg)
+
+    def reload_script(self):
+        msg = SignalBusMsg('script_reload')
         emit('script-event-bus', msg=msg)
 
     def delete_role(self):

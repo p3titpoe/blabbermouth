@@ -1,9 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter.simpledialog import askstring
-
-from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache
+from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache,SignalBusMsg
 from logic import signaling as sig
+from logic.db_models import ScriptLineModel
 
 
 
@@ -38,8 +38,8 @@ class ScriptLineTk(ttk.Frame):
         self.btns = ttk.Frame(self)
         # rndr_i = rndr_img.subsample(3,3)
         self.btn_rndr = ttk.Button(self.btns,image=ImgCache.get_image('render'))
-        self.btn_save = ttk.Button(self.btns,image=ImgCache.get_image('save'))
-        self.btn_delete = ttk.Button(self.btns,image=ImgCache.get_image('line_delete'))
+        self.btn_save = ttk.Button(self.btns,image=ImgCache.get_image('save'),command=self._on_save_button)
+        self.btn_delete = ttk.Button(self.btns,image=ImgCache.get_image('line_delete'),command=lambda : sig.emit('script-event-bus',msg = SignalBusMsg('line_delete',[self._listnr])))
         self.btn_rndr.grid(column=0, row=0, sticky='e')
         self.btn_save.grid(column=1, row=0, sticky='e')
         self.btn_delete.grid(column=2, row=0, sticky='e')
@@ -66,6 +66,7 @@ class ScriptLineTk(ttk.Frame):
         self.columnconfigure(3, weight=1, minsize=50)
         self.columnconfigure(4, weight=1, minsize=510)
         # self.columnconfigure(2, weight=2, minsize=200)
+        self.bind('<Destroy>',self._on_destroy)
 
     @property
     def listnr(self) -> int:
@@ -78,6 +79,14 @@ class ScriptLineTk(ttk.Frame):
         sig.subscribe(f'scriptline-{self.listnr}-voices', 'script-update-voices', self.update_voices)
         sig.subscribe(f'scriptline-{self.listnr}-roles', 'script-update-roles', self.update_roles)
         sig.subscribe(f'scriptline-{self.listnr}-roles-sw', 'role-voice-switch', self.voice_switch)
+
+    def _on_save_button(self):
+        scl =ScriptLineModel()
+        scl.linenr = self._listnr
+        scl.char = self.role.get()
+        scl.temper = self.temper.get()
+        scl.speech = self.speech.get("1.0", "end-1c")
+        self.master.master.master._ts.script.update(self._listnr,scl)
 
     def switch_scriptline_voice(self,event):
         new_voice = self.voice.get()
@@ -121,6 +130,14 @@ class ScriptLineTk(ttk.Frame):
 
     def _on_combosel(self,event):
         self.master._ts.listing[self._listnr]
+
+    def _on_destroy(self,event):
+        sig.unsubscribe(f'scriptline-{self.listnr}-tempers')
+        sig.unsubscribe(f'scriptline-{self.listnr}-voices')
+        sig.unsubscribe(f'scriptline-{self.listnr}-roles')
+        sig.unsubscribe(f'scriptline-{self.listnr}-roles-sw')
+        self.destroy()
+
 
 class RoleLineTk(ttk.Frame):
     def __init__(self, master, **kwargs):

@@ -1,10 +1,13 @@
 from logic import signaling as sig
 from logic.helpers import ScriptUpdaterObject, SignalBusMsg
+from logic.db_models import QueryObject,TransformedScriptModel,Clones,ScriptLineModel
+
 
 sig.new_signal('script-update-tempers',{'tmprs':ScriptUpdaterObject},"Updates the tempers list in script view")
 sig.new_signal('script-update-voices',{'voices':ScriptUpdaterObject},"Updates the voices list in script view")
 sig.new_signal('script-update-roles',{'roles':ScriptUpdaterObject},"Updates the voices list in script view")
 sig.new_signal('script-event-bus',{'msg':SignalBusMsg},"Msg bus for menu interactions")
+
 sig.new_signal('dialog-event-bus',{'msg':SignalBusMsg},"Msg bus for menu interactions")
 
 
@@ -21,7 +24,6 @@ from tkinter import ttk
 from logic.helpers import icon_set,ImgCache
 from gui import ScriptView, TextView, MainMenuBar,CloneView
 from logic.datab.sqlite_adapt import fetch_data
-from logic.db_models import QueryObject,TransformedScriptModel,Clones,ScriptLineModel
 
 def test_script_db():
     qry = QueryObject(table='transformed',

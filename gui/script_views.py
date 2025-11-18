@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter.messagebox import askyesno,showinfo
 from .main_menu import ConetxtMenu
-from logic.signaling import emit,subscribe
+from logic.signaling import emit,subscribe,unsubscribe,subscribers
 from logic import db_models as models
 from logic.helpers import ScriptUpdaterObject,SignalBusMsg
 from .helpers import ScriptLineTk, CharaterLineTk
@@ -27,8 +27,6 @@ class CharView(ttk.Frame):
         self.canva.config(bg='#33393b',yscrollcommand=self.sb.set)
         self.canva.pack(padx=5, pady=5, side='left',fill='both', expand=True)
 
-
-
 class ScriptView(ttk.Frame):
     def __init__(self, master, sc,clones,**kwargs):
         super().__init__(master, **kwargs)
@@ -48,18 +46,26 @@ class ScriptView(ttk.Frame):
         self.canva.create_window(0,0,anchor="nw", window=self.script)
 
         self.make_listing(sc)
+        # self.bind("<Destroy>",self.on_destroy)
+
         subscribe('scriptview-tmpr-list','script-inner-voice-switch',self.new_temper_list)
 
     def contxt_menu(self,event):
-        print(event)
         www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
-        print(www.winfo_name())
         cm =ConetxtMenu(self,www.winfo_name())
         cm.post(event.x_root, event.y_root)
 
+    def chk_sub(self):
+         reglist = [x for x in subscribers.registry_by_name.keys()]
+         subs = f"Scriptview-{self._ts.sid}"
+         if subs in reglist:
+            pass
+         else:
+            subscribe(subs,'script-event-bus',self._dispatch)
+
     def make_listing(self,sc:models.TransformedScriptModel):
-        for w in self.script.winfo_children():
-            w.destroy()
+        self._tsc = sc
+        self.script_clear(data=[])
 
         sc_export = sc.script.listing
         sc_voices = [k for k in models.Clones.clones]
@@ -108,13 +114,21 @@ class ScriptView(ttk.Frame):
         self.grid_columnconfigure(2,weight=1)
         self.grid_rowconfigure(0,weight=1,minsize=600)
 
-        subscribe(f"Scriptview-{self._ts.sid}",'script-event-bus',self._dispatch)
+        self.chk_sub()
+
+
+    def on_destroy(self,event):
+        unsubscribe(f"Scriptview-{self._ts.sid}")
+        unsubscribe('scriptview-tmpr-list')
+
 
     def _dispatch(self,msg:SignalBusMsg):
         skel = {'line_add': self.line_add,
                 'line_delete': self.line_delete,
                 'script_save':self.script_save,
                 'script_export':self.script_export,
+                'script_clear':self.script_clear,
+                'script_reload':self.script_reload,
                 'role_add':self.role_add}
         if msg.event_name in skel:
             skel[msg.event_name](data=msg.data)
@@ -126,12 +140,15 @@ class ScriptView(ttk.Frame):
     def line_delete(self,data:list):
         print(data)
         lines = {w._listnr:w for w in self.script.winfo_children()}
-        nr:str = data[0][-1]
-        out = 0
-        if nr.isalpha():
-            out = 1
-        else:
-            out = int(nr)
+        if isinstance(data[0],str):
+            nr:str = data[0][-1]
+            out = 0
+            if nr.isalpha():
+                out = 1
+            else:
+                out = int(nr)
+        elif isinstance(data[0],int):
+            out = data[0]
 
         dlg = askyesno("Line Delete",f"Do you really want to delete line {out}")
         if dlg:
@@ -148,6 +165,12 @@ class ScriptView(ttk.Frame):
     def script_export(self,data:list):
         print(data)
 
+    def script_clear(self,data:list):
+        for w in self.script.winfo_children():
+            w.destroy()
+
+    def script_reload(self,data:list):
+        self.make_listing(self._ts)
 
     def role_add(self,data:list):
         print(data)
@@ -163,6 +186,7 @@ class ScriptView(ttk.Frame):
 
     def update_line(self,nmbr:int):
         pass
+
 
 
 class TextView(ttk.Frame):

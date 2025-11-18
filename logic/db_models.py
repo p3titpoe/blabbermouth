@@ -1,4 +1,3 @@
-from logic.signaling import emit
 from logic.datab.sqlite_adapt import SqlBase,QueryObject,fetch_data
 from dataclasses import dataclass,field
 from json import loads,dumps
@@ -402,6 +401,11 @@ class TransformedScriptModel(SqlBase):
                 speech_by_tmprs[l.temper] = []
             speech_by_tmprs[l.temper].append(l.speech)
         print(speech_by_tmprs)
+
+def get_script_list()->list:
+    qry = QueryObject(table='transformed',columns=["sid,label"])
+    res = fetch_data(qry)
+    return res
 
 @dataclass
 class Clonelib:
