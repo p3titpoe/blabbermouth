@@ -38,6 +38,7 @@ class VoiceTemperModel(SqlBase):
         return b
 
     def remove(self):
+        print("VT:::REMOVE::",self.sid)
         self._del(self.sid,'sid')
 
 @dataclass
