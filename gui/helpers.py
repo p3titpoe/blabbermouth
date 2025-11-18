@@ -11,6 +11,7 @@ class ScriptLineTk(ttk.Frame):
     def __init__(self, master,cb_list:list = None, **kwargs):
         super().__init__(master, **kwargs)
         self._listnr = 0
+        self._old_role = ""
         self.config(borderwidth=2,relief="raised",width=1200,padding=5)
         ##### ROW
         self.lbl_voice = ttk.Label(self,image=ImgCache.get_image('voices'),width=10)
@@ -29,7 +30,7 @@ class ScriptLineTk(ttk.Frame):
 
         self.temper = ttk.Combobox(self)
         self.temper.state(["readonly"])
-        self.temper.bind('<<ComboboxSelected>>',self._on_combosel)
+        # self.temper.bind('<<ComboboxSelected>>',self._on_combosel)
 
         self.lbl_tmpr2 = ttk.Label(self,text="")
         ##### ROW
@@ -72,13 +73,17 @@ class ScriptLineTk(ttk.Frame):
     def listnr(self) -> int:
         return self._listnr
 
-    @listnr.setter
-    def listnr(self, value: int):
+    def set_listnr(self, value: int):
         self._listnr = value
+        self._make_subs()
+
+
+    def _make_subs(self):
         sig.subscribe(f'scriptline-{self.listnr}-tempers', 'script-update-tempers', self.update_tempers)
         sig.subscribe(f'scriptline-{self.listnr}-voices', 'script-update-voices', self.update_voices)
         sig.subscribe(f'scriptline-{self.listnr}-roles', 'script-update-roles', self.update_roles)
         sig.subscribe(f'scriptline-{self.listnr}-roles-sw', 'role-voice-switch', self.voice_switch)
+        sig.subscribe(f'scriptline-{self.listnr}-roles-i','script-event-bus',self._on_internal_role_switch)
 
     def _on_save_button(self):
         scl =ScriptLineModel()
@@ -129,7 +134,20 @@ class ScriptLineTk(ttk.Frame):
             self.role['text'] = sco.data[0]
 
     def _on_combosel(self,event):
-        self.master._ts.listing[self._listnr]
+        msg = SignalBusMsg(event_name='line-role-switch',data=[self.role.get(),self._listnr])
+        self._old_role = self.role.get()
+        sig.emit('script-event-bus',msg=msg)
+
+    def _on_internal_role_switch(self,msg:SignalBusMsg):
+        if msg.event_name == "internal-role-switch" and self.listnr == msg.data[2]:
+            new_voice_id = msg.data[0]
+            tmprs = msg.data[1]
+            new_role_id = msg.data[2]
+            self.role.current(new_role_id)
+            self.voice.current(new_voice_id)
+            self.temper.configure(values=tmprs)
+            self.temper.current(0)
+
 
     def _on_destroy(self,event):
         sig.unsubscribe(f'scriptline-{self.listnr}-tempers')

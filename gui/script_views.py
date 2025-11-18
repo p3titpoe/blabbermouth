@@ -1,8 +1,11 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter.messagebox import askyesno,showinfo
+
+from sympy.polys.matrices.dense import ddm_iinv
+
 from .main_menu import ConetxtMenu
-from logic.signaling import emit,subscribe,unsubscribe,subscribers
+from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
 from logic import db_models as models
 from logic.helpers import ScriptUpdaterObject,SignalBusMsg
 from .helpers import ScriptLineTk, CharaterLineTk
@@ -67,22 +70,21 @@ class ScriptView(ttk.Frame):
         self._tsc = sc
         self.script_clear(data=[])
 
-        sc_export = sc.script.listing
         sc_voices = [k for k in models.Clones.clones]
         cnt = 1
-        for k,v in sc.script.listing.items():
+        for k,v in self._tsc.script.listing.items():
 
                 item_gui = ScriptLineTk(self.script,cb_list=sc_voices)
                 item_gui.bind("<Button-3>",self.contxt_menu)
                 item:models.ScriptLineModel = v
-                item_gui.listnr = item.linenr
-                item_gui.role.configure(values=sc.chars.roles)
-                r_idx = sc.chars.roles.index(item.char)
+                item_gui.set_listnr(item.linenr)
+                item_gui.role.configure(values=self._tsc.chars.roles)
+                r_idx = self._tsc.chars.roles.index(item.char)
                 item_gui.role.current(r_idx)
                 item_gui.speech.insert(tk.END,item.speech)
 
                 #get + set the selected voicemodel id
-                vx_idx = sc_voices.index(sc.chars.chars[item.char])
+                vx_idx = sc_voices.index(self._tsc.chars.chars[item.char])
                 item_gui.voice.current(vx_idx)
 
                 #get + set the selected temper id
@@ -96,6 +98,7 @@ class ScriptView(ttk.Frame):
                 # print(item_gui.listnr)
                 item_gui.grid(column=0,row=k, pady=5, padx=5,sticky='nswe')
                 # item_gui.btn_rndr.configure(command=self.render)
+                item_gui._old_role = item_gui.role.get()
                 item_gui.btn_rndr.bind('<Button-1>', self.render)
                 self.script.rowconfigure(k - 1, weight=1)
 
@@ -129,16 +132,59 @@ class ScriptView(ttk.Frame):
                 'script_export':self.script_export,
                 'script_clear':self.script_clear,
                 'script_reload':self.script_reload,
-                'role_add':self.role_add}
+                'role_add':self.role_add,
+                'line-role-switch':self.line_role_switch}
         if msg.event_name in skel:
             skel[msg.event_name](data=msg.data)
         # print(obj,func)
 
     def line_add(self,data:list):
-        print(data)
+        scriptlib = self._ts.script
+        sc_voices = [k for k in models.Clones.clones]
+        item = models.ScriptLineModel()
+        item.speech = 'Write here..'
+        item.char = self._ts.chars.roles[0]
+        k = [x for x in self._tsc.script.listing.keys()]
+        k = sorted(k,reverse=True)[0]
+        item.linenr = k+1
+
+        item_gui: ScriptLineTk = ScriptLineTk(self.script,cb_list=sc_voices)
+        if len(data) == 1 and isinstance(data[0],dict):
+            item = data[0]['db']
+            k = data[0]['k']
+
+        item_gui.bind("<Button-3>", self.contxt_menu)
+        # item_gui.listnr = item.linenr
+        item_gui.role.configure(values=self._tsc.chars.roles)
+        r_idx = self._tsc.chars.roles.index(item.char)
+        item_gui.role.current(r_idx)
+        item_gui.speech.insert(tk.END, item.speech)
+
+        # get + set the selected voicemodel id
+        vx_idx = sc_voices.index(self._tsc.chars.chars[item.char])
+        item_gui.voice.current(vx_idx)
+
+        # get + set the selected temper id
+        tmprs = models.Clones.temper_by_name(sc_voices[vx_idx])
+        # print(tmprs, sc.chars[item.char])
+        item_gui.temper.configure(values=tmprs)
+        t_idx = 0
+        if item.temper in tmprs:
+            t_idx = tmprs.index(item.temper)
+        item_gui.temper.current(t_idx)
+        # print(item_gui.listnr)
+        item_gui.grid(column=0, row=k, pady=5, padx=5, sticky='nswe')
+        # item_gui.btn_rndr.configure(command=self.render)
+        item_gui._old_role = item_gui.role.get()
+        item_gui.btn_rndr.bind('<Button-1>', self.render)
+        self.script.rowconfigure(k - 1, weight=1)
+
+
+
+        # scriptlib.add()
 
     def line_delete(self,data:list):
-        print(data)
+        # print(data)
         lines = {w._listnr:w for w in self.script.winfo_children()}
         if isinstance(data[0],str):
             nr:str = data[0][-1]
@@ -154,7 +200,6 @@ class ScriptView(ttk.Frame):
         if dlg:
             w = lines[out]
             w.destroy()
-
 
     def script_save(self,data:list):
         for w in self.script.winfo_children():
@@ -175,6 +220,17 @@ class ScriptView(ttk.Frame):
     def role_add(self,data:list):
         print(data)
 
+    def line_role_switch(self,data:list):
+        print(data)
+        listnr = data[1]
+        new_role_voice = self._ts.chars.chars[data[0]]
+        print(new_role_voice)
+        newe_voice_id = models.Clones.clones_list.index(new_role_voice)
+        tmprs = models.Clones.temper_by_name(new_role_voice)
+        msg = SignalBusMsg(event_name='internal-role-switch',data=[newe_voice_id,tmprs,listnr])
+        print(msg)
+        emit('script-event-bus',msg=msg)
+        # emit('script-update-voices',voices=ScriptUpdaterObject(data=))
 
     def new_temper_list(self,clonename:str):
         sco = ScriptUpdaterObject(data=models.Clones.temper_by_name(clonename),voice=clonename)

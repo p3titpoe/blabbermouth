@@ -199,7 +199,7 @@ class Registry:
 
 @dataclass
 class RegistryController:
-    size:int = 70
+    size:int =250
     parent:any = None
 
     def __post_init__(self):
