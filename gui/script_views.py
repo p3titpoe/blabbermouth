@@ -5,27 +5,9 @@ from .main_menu import ConetxtMenu
 from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
 from logic import db_models as models
 from logic.helpers import ScriptUpdaterObject,SignalBusMsg
-from .helpers import ScriptLineTk, CharaterLineTk
+from .helpers import ScriptLineTk
 from .roles_view import RoleLineTk,RoleControl
 
-class CharView(ttk.Frame):
-    def __init__(self, master,sc:models.TransformedScriptModel,charlib: models.Clonelib ,**kwargs):
-        super().__init__(master, **kwargs)
-        self.canva = tk.Canvas(self)
-        self.sb = ttk.Scrollbar(self, command=self.canva.yview)
-        self.characters = ttk.Frame(master=self.canva)
-        self.characters.bind(
-            "<Configure>",
-            lambda e: self.canva.configure(scrollregion=self.canva.bbox("all"))
-        )
-        self.canva.create_window(0, 0, anchor="nw", window=self.characters)
-        cnt=0
-        for c,vc in sc.chars.items():
-            cm = CharaterLineTk(self.characters,c,charlib.clones[vc])
-            cm.grid(column=0,row=cnt,padx=5,pady=5,sticky='nswe')
-            cnt += 1
-        self.canva.config(bg='#33393b',yscrollcommand=self.sb.set)
-        self.canva.pack(padx=5, pady=5, side='left',fill='both', expand=True)
 
 class ScriptView(ttk.Frame):
     def __init__(self, master, sc,clones,**kwargs):
@@ -215,25 +197,6 @@ class ScriptView(ttk.Frame):
 
     def update_line(self,nmbr:int):
         pass
-
-
-
-class TextView(ttk.Frame):
-    def __init__(self, master, txt, **kwargs):
-        super().__init__(master, **kwargs)
-
-        self.texted = tk.Text(self,width=800)
-        self.texted.insert(tk.END,txt)
-        self.texted.grid(column=0, row=0,sticky='nswe')
-        self.btn_save = ttk.Button(self,text="Save",command=self.save)
-        self.btn_save.grid(column=0,row=1, sticky='e')
-
-        self.rowconfigure(0, weight=2,minsize=1000)
-        self.rowconfigure(1, weight=1)
-        self.columnconfigure(0, weight=1, minsize=100)
-
-    def save(self):
-        print("__________ TEXT SHOULD BE SAVED   _____________________")
 
 
 

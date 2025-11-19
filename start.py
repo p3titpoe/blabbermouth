@@ -22,7 +22,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from logic.helpers import icon_set,ImgCache
-from gui import ScriptView, TextView, MainMenuBar,CloneView
+from gui import ScriptView, MainMenuBar,CloneView
 from logic.datab.sqlite_adapt import fetch_data
 
 def test_script_db():

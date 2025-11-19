@@ -2,6 +2,10 @@ from logic.datab.sqlite_adapt import SqlBase,QueryObject,fetch_data
 from dataclasses import dataclass,field
 from json import loads,dumps
 
+@dataclass
+class ConfigModel(SqlBase):
+    def __post_init__(self):
+        self._table = "voice_temper"
 
 @dataclass
 class VoiceTemperModel(SqlBase):
@@ -348,7 +352,6 @@ class TransformedScriptModel(SqlBase):
     @property
     def chars(self):
         return self._chars
-
 
     def from_db(self,keyvals:dict):
         for key,val in keyvals.items():
