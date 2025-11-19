@@ -293,7 +293,7 @@ class CloneView(ttk.Frame):
     def new_voice(self):
         self._new = True
         new_voice_name = askstring('New Voice','New voice name')
-        if new_voice_name not in models.Clones.clones_list:
+        if new_voice_name not in models.Clones.clones_list and new_voice_name is not None:
             cvc = models.VoiceCloneModel(name=new_voice_name,descr="def",file_path=new_voice_name,lang='eng')
             models.Clones.add_clone(cvc)
             models.Clones.clones[new_voice_name].save()

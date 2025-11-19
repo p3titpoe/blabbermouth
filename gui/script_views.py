@@ -125,10 +125,6 @@ class ScriptView(ttk.Frame):
         item_gui.btn_rndr.bind('<Button-1>', self.render)
         self.script.rowconfigure(k - 1, weight=1)
 
-
-
-        # scriptlib.add()
-
     def line_delete(self,data:list):
         # print(data)
         lines = {w._listnr:w for w in self.script.winfo_children()}

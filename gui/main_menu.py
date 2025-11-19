@@ -16,14 +16,14 @@ class FileMenu(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
-        self.add_command(label='Open Script', command=self.new_from_txt)
-        self.add_cascade(label='Recent...', menu=RecentFiles(self))
+        self.add_command(label='Open Script', image=ImgCache.get_image('script_load'),compound='left',command=self.new_from_txt)
+        self.add_cascade(label='Recent...', image=ImgCache.get_image('recent'),compound='left',menu=RecentFiles(self))
         self.add_separator()
         self.add_command(label='New Script from text',command=self.new_from_txt)
         self.add_command(label='New Script Project',command=self.new_empty)
         self.add_separator()
-        self.add_command(label='Save Script', command=self.new_from_txt)
-        self.add_command(label='Save As Script', command=self.new_from_txt)
+        self.add_command(label='Save Script', image=ImgCache.get_image('save'),compound='left',command=self.new_from_txt)
+        self.add_command(label='Duplicate Script' , image=ImgCache.get_image('script_duplicate'),compound='left', command=self.new_from_txt)
         self.add_separator()
         self.add_command(label='Export to text',command=self.export_text,image=ImgCache.get_image('script_export_to_txt'),compound='left')
         self.add_command(label='Export to ..',command=self.export_mod,image=ImgCache.get_image('script_export'),compound='left')
@@ -55,10 +55,10 @@ class EditMenu(tk.Menu):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
 
-        self.add_command(label='Add new Voice',command=self.add_clone,)
-        self.add_command(label='Add new Role',command=self.add_character)
+        self.add_command(label='Add new Voice', image=ImgCache.get_image('voices_add'),compound='left',command=self.add_clone,)
+        self.add_command(label='Add new Role', image=ImgCache.get_image('roles_add'),compound='left',command=self.add_character)
+        self.add_command(label='Add Scriptline', image=ImgCache.get_image('line_add'),compound='left',command=self.add_line_to_script)
         self.add_separator()
-        self.add_command(label='Add line to script',command=self.add_line_to_script)
 
 
     def add_line_to_script(self):
