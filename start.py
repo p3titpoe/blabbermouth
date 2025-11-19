@@ -21,7 +21,7 @@ sig.new_signal('role-rename',{'sco':ScriptUpdaterObject},"Updates the voices lis
 import tkinter as tk
 from tkinter import ttk
 
-from logic.helpers import icon_set,ImgCache
+from logic.helpers import icon_set,ImgCache,main_dir
 from gui import ScriptView, MainMenuBar,CloneView
 from logic.datab.sqlite_adapt import fetch_data
 
@@ -41,7 +41,7 @@ sc = test_script_db()
 
 
 root = tk.Tk()
-root.tk.call('lappend', 'auto_path', '/home/petrit/Code/voice_generator/gui/tkthemes/awthemes-10.4.0/')
+root.tk.call('lappend', 'auto_path', f'{main_dir}/gui/tkthemes/awthemes-10.4.0/')
 root.tk.call('package', 'require', 'awdark')
 root.title("VoiceGenerator")
 root.geometry('1920x1080')

@@ -20,7 +20,7 @@ def get_voice_clone(name:str)->str:
 #
 ########################################################
 def icon_set(name:str)->PhotoImage:
-    p= "/home/petrit/Code/voice_generator/gui/iconfont/"
+    p= f"{main_dir}/gui/iconfont/"
     file = f"{p}{name}.png"
     rndr_img = PhotoImage(file=file)
     return rndr_img
@@ -28,7 +28,7 @@ def icon_set(name:str)->PhotoImage:
 @dataclass
 class ImageCache:
     _reg:dict = field(init=False,default_factory=dict)
-    _path:str = "/home/petrit/Code/voice_generator/gui/iconfont/"
+    _path:str = f"{main_dir}/gui/iconfont/"
 
     @property
     def avaiable(self)->list[str]:

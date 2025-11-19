@@ -137,6 +137,7 @@ class ScriptLineTk(ttk.Frame):
             self.role['text'] = sco.data[0]
 
     def _on_combosel(self,event):
+        print("COMBOSEL::: ",self._listnr)
         msg = SignalBusMsg(event_name='line-role-switch',data=[self.role.get(),self._listnr])
         self._old_role = self.role.get()
         sig.emit('script-event-bus',msg=msg)
@@ -145,8 +146,7 @@ class ScriptLineTk(ttk.Frame):
         if msg.event_name == "internal-role-switch" and self.listnr == msg.data[2]:
             new_voice_id = msg.data[0]
             tmprs = msg.data[1]
-            new_role_id = msg.data[2]
-            self.role.current(new_role_id)
+
             self.voice.current(new_voice_id)
             self.temper.configure(values=tmprs)
             self.temper.current(0)
