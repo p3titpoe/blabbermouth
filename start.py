@@ -9,6 +9,7 @@ sig.new_signal('script-update-roles',{'roles':ScriptUpdaterObject},"Updates the 
 sig.new_signal('script-event-bus',{'msg':SignalBusMsg},"Msg bus for menu interactions")
 sig.new_signal('dialog-event-bus',{'msg':SignalBusMsg},"Msg bus for dialog interactions")
 sig.new_signal('render-bus',{'msg':SignalBusMsg},"Msg bus for render interactions")
+sig.new_signal('system-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root level interactions")
 
 
 sig.new_signal('script-inner-voice-switch',{'clonename':str},"Updates the voices list in script view")
@@ -59,13 +60,13 @@ main_views.pack(expand=True, fill="both")
 txt = CloneView(main_views,Clones)
 
 outer_frm = ScriptView(main_views,sc,Clones)
-# script = VerticalScrolledFrame(main_views)
-
-
-
 main_views.add(txt,text="Voices",image=ImgCache.get_image('voices'),compound='left')
 main_views.add(outer_frm,text="Script",image=ImgCache.get_image('script'),compound='left', sticky='nswe')
 main_views.select(0)
 
+def switch_tab(msg:SignalBusMsg):
+    if msg.event_name == 'tab_switch':
+        main_views.select(msg.data[0])
+sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
 
 root.mainloop()

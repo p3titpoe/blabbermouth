@@ -58,7 +58,6 @@ class EditMenu(tk.Menu):
         self.add_command(label='Add new Voice', image=ImgCache.get_image('voices_add'),compound='left',command=self.add_clone,)
         self.add_command(label='Add new Role', image=ImgCache.get_image('roles_add'),compound='left',command=self.add_character)
         self.add_command(label='Add Scriptline', image=ImgCache.get_image('line_add'),compound='left',command=self.add_line_to_script)
-        self.add_separator()
 
 
     def add_line_to_script(self):
@@ -70,12 +69,29 @@ class EditMenu(tk.Menu):
     def add_character(self):
         pass
 
+class ViewMenu(tk.Menu):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self.config(tearoff=False)
+
+        self.add_command(label='1 Voices', image=ImgCache.get_image('voices'),compound='left',command=lambda :self.call_view('Voices'))
+        self.add_command(label='2 Script', image=ImgCache.get_image('script'),compound='left',command=lambda :self.call_view('Script'))
+        self.add_command(label='3 Settings', image=ImgCache.get_image('settings'),compound='left',command=lambda :self.call_view('Settings'))
+
+    def call_view(self,name:str):
+        if name != 'Settings':
+            order = ['Voices','Script']
+            emit('system-event-bus',msg=SignalBusMsg(event_name='tab_switch',data=[order.index(name)]))
+
+
+
 class MainMenuBar(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
         self.add_cascade(label='File', menu=FileMenu(self))
         self.add_cascade(label='Edit', menu=EditMenu(self))
+        self.add_cascade(label='Views', menu=ViewMenu(self))
 
 
 class ConetxtMenu(tk.Menu):
