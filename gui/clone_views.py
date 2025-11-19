@@ -4,6 +4,7 @@ from tkinter import ttk
 from tkinter.simpledialog import askstring
 from tkinter.filedialog import askopenfilename
 from tkinter.messagebox import showinfo,askyesno
+from pathlib import Path
 from logic.signaling import emit,subscribe
 from logic.helpers import ScriptUpdaterObject,ImgCache
 from logic.fs_acces import copy_voice_file
@@ -283,12 +284,15 @@ class CloneView(ttk.Frame):
 
     def voice_files(self):
         fdlg = askopenfilename(initialdir='~/Desktop',filetypes=[('Wav','*.wav'),('All','*.*')])
-        if isinstance(fdlg,str):
-            self.path_line_lbl.configure(state='normal')
-            self.path_line_lbl.delete(0,tk.END)
-            self.path_line_lbl.insert(tk.END,fdlg)
-            self.path_line_lbl.configure(state='readonly')
-
+        fdlg_p = Path(fdlg)
+        if fdlg_p.exists():
+            if fdlg_p.name.split(".")[1] in ['wav','wave']:
+                self.path_line_lbl.configure(state='normal')
+                self.path_line_lbl.delete(0,tk.END)
+                self.path_line_lbl.insert(tk.END,fdlg)
+                self.path_line_lbl.configure(state='readonly')
+            else:
+                showinfo('INFO',f'{fdlg_p.name} is not a Wave file.')
 
     def new_voice(self):
         self._new = True
