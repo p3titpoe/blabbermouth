@@ -1,4 +1,5 @@
 from logic.datab.sqlite_adapt import SqlBase,QueryObject,fetch_data
+from logic.config import Config
 from dataclasses import dataclass,field
 from json import loads,dumps
 

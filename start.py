@@ -25,6 +25,7 @@ from tkinter import ttk
 from logic.helpers import icon_set,ImgCache,main_dir
 from gui import ScriptView, MainMenuBar,CloneView
 from logic.datab.sqlite_adapt import fetch_data
+from logic.config import Config
 
 def test_script_db():
     qry = QueryObject(table='transformed',
@@ -35,10 +36,15 @@ def test_script_db():
     ts = TransformedScriptModel()
     ts.from_db(out[0])
     return ts
-
-
-
 sc = test_script_db()
+
+for s in Config.sections_list:
+    print(Config.sections[s])
+
+
+
+
+
 
 
 root = tk.Tk()
