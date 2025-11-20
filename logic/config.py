@@ -3,19 +3,28 @@ from dataclasses import dataclass,field
 from json import loads,dumps
 
 
-@dataclass(init=False)
+@dataclass
 class ConfigSetting(SqlBase):
-    _sid:int
-    _name:str
-    _section:str
-    _value:bool|dict|int|float|list|str
+    _sid:int|None = None
+    _name:str|None = None
+    _section:str|None = None
+    _oftype:str|None = None
+    _value:bool|int|float|list|str|dict|None = None
+    _option:str|None = None
 
-    def __init__(self,sid:int,section:str,name:str,value:bool|dict|int|float|list|str):
-        self._name = name
-        self._value = value
-        self._sid = sid
-        self._section = section
+    def __post_init__(self):
         self._table = 'config'
+        self._type_trans = self._make_translib()
+
+    def _make_translib(self)->dict:
+        out = {'str': str,
+             'list': list,
+             'bool': bool,
+             'int': int,
+             'dict': dict,
+             'float': float
+             }
+        return out
 
     @property
     def name(self)->str:
@@ -30,22 +39,39 @@ class ConfigSetting(SqlBase):
         return self._section
 
     @property
-    def value(self)->bool|dict|int|float|list|str:
+    def value(self)->bool|int|float|list|str:
         return self._value
 
     @value.setter
     def value(self, value):
-        if type(value) is not type(self._value):
+        if type(value) is not self._type_trans[self._oftype]:
             exit(f"Config Value mismatch :: {self.name} with new value {value}")
         self._value = value
 
+    @property
+    def option(self)->str:
+        return self._option
+
+    @option.setter
+    def option(self,value:str):
+        if isinstance(value,str):
+            self._option = value
+
+    @property
+    def oftype(self)->str:
+        return self._oftype
+
     def save(self):
         out = False
+        valsett = [self.oftype,self.value]
         fds = {"sid": self.sid,
                "section":self._section,
-               "setting":{self.name:self.value}}
+               "name":self.name,
+               "value":dumps(valsett),
+               "option":self.option
+               }
         print("FDS __ ::", fds)
-        self._save(kvals=fds, checkcol='sid')
+        # self._save(kvals=fds, checkcol='sid')
         out = True
         return out
 
@@ -76,6 +102,10 @@ class ConfigSection:
     def members_name(self)->list:
         return [x for x in self._reg.keys()]
 
+    @property
+    def name(self)->str:
+        return self._section_name
+
     def add_setting(self,sett:ConfigSetting):
         if sett.name not in self._reg:
             self._reg[sett.name] = sett.sid
@@ -83,6 +113,10 @@ class ConfigSection:
     def del_setting(self,name:str):
         if name in self._reg:
             del self._reg[name]
+
+    def save_settings(self):
+        for k,sett in self.members.items():
+            sett.save()
 
 
 
@@ -111,19 +145,19 @@ class ConfigModel:
             self.db_to_setting(setting)
 
     def db_to_setting(self,row):
-        name,value = loads(row['setting'])
-        cfg = ConfigSetting(row['sid'],row['section'],name,value)
+        trans_row = {f"_{k}":v for k,v in row.items() if k != 'value'}
+        trans_row['_oftype'],trans_row['_value'] = loads(row['value'])
+        cfg = ConfigSetting(**trans_row)
+        # cfg.from_db(trans_row)
+        # cfg = ConfigSetting(row['sid'],row['section'],row['name'],value,row['option'],oftype)
         self._settings_shortcut[cfg.sid] = cfg
         if cfg.section not in self._sections:
             self._sections[cfg.section] = ConfigSection(cfg.section,self)
         self._sections[cfg.section].add_setting(self._settings_shortcut[cfg.sid])
 
     def save_section(self,section:str):
-        if section in self._settings_shortcut:
-            pass
-            
-
-
+        if section in self._sections:
+            self._sections[section].save_settings()
 
 
 Config:ConfigModel = ConfigModel()

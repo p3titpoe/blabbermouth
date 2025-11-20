@@ -85,7 +85,6 @@ class ScriptView(ttk.Frame):
         unsubscribe('scriptview-tmpr-list')
 
     def line_add(self,data:list):
-        scriptlib = self._ts.script
         sc_voices = [k for k in models.Clones.clones]
         item = models.ScriptLineModel()
         item.speech = 'Write here..'

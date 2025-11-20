@@ -25,22 +25,21 @@ from tkinter import ttk
 from logic.helpers import icon_set,ImgCache,main_dir
 from gui import ScriptView, MainMenuBar,CloneView
 from logic.datab.sqlite_adapt import fetch_data
-from logic.config import Config
+from gui.config_view import Config,ConfigView
 
 def test_script_db():
     qry = QueryObject(table='transformed',
-                      search_column=['sid'],
-                      search_column_value=[str(5)]
-                      )
-    out = fetch_data(qry,to_dict=True)
+                  search_column=['sid'],
+                  search_column_value=[str(5)]
+                  )
+    out = fetch_data(qry, to_dict=True)
     ts = TransformedScriptModel()
     ts.from_db(out[0])
     return ts
 sc = test_script_db()
 
-for s in Config.sections_list:
-    print(Config.sections[s])
-
+# for s in Config.sections_list:
+#     print(Config.sections[s])
 
 
 
@@ -56,23 +55,30 @@ root.config(menu=MainMenuBar(root))
 s= ttk.Style()
 s.theme_use('awdark')
 s.configure("TNotebook", tabposition='n')
-s.configure('Render.TButton',image=icon_set('render'))
+s.configure('ConfigSection.TButton',borderwidth=0)
+
+ff:ConfigView = ConfigView(root)
+ff.pack(expand=True,fill='both')
+
+print(int(False))
 
 
-
-main_views = ttk.Notebook(root,width=1920)
-main_views.pack(expand=True, fill="both")
-
-txt = CloneView(main_views,Clones)
-
-outer_frm = ScriptView(main_views,sc,Clones)
-main_views.add(txt,text="Voices",image=ImgCache.get_image('voices'),compound='left')
-main_views.add(outer_frm,text="Script",image=ImgCache.get_image('script'),compound='left', sticky='nswe')
-main_views.select(0)
-
-def switch_tab(msg:SignalBusMsg):
-    if msg.event_name == 'tab_switch':
-        main_views.select(msg.data[0])
-sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
+#
+#
+#
+# main_views = ttk.Notebook(root,width=1920)
+# main_views.pack(expand=True, fill="both")
+#
+# txt = CloneView(main_views,Clones)
+#
+# outer_frm = ScriptView(main_views,sc,Clones)
+# main_views.add(txt,text="Voices",image=ImgCache.get_image('voices'),compound='left')
+# main_views.add(outer_frm,text="Script",image=ImgCache.get_image('script'),compound='left', sticky='nswe')
+# main_views.select(0)
+#
+# def switch_tab(msg:SignalBusMsg):
+#     if msg.event_name == 'tab_switch':
+#         main_views.select(msg.data[0])
+# sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
 
 root.mainloop()
