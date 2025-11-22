@@ -56,7 +56,8 @@ s= ttk.Style()
 s.theme_use('awdark')
 s.configure("TNotebook", tabposition='n')
 s.configure('ConfigSection.TButton',borderwidth=0)
-
+s.configure('Title.TLabel',font=('Helvetica', 24))
+#
 ff:ConfigView = ConfigView(root)
 ff.pack(expand=True,fill='both')
 
@@ -64,8 +65,8 @@ print(int(False))
 
 
 #
-#
-#
+
+
 # main_views = ttk.Notebook(root,width=1920)
 # main_views.pack(expand=True, fill="both")
 #

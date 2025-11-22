@@ -58,8 +58,8 @@ class ConfigSetting(SqlBase):
             self._option = value
 
     @property
-    def oftype(self)->str:
-        return self._oftype
+    def oftype(self)->bool|int|float|list|str|dict:
+        return self._type_trans[self._oftype]
 
     def save(self):
         out = False
@@ -71,7 +71,7 @@ class ConfigSetting(SqlBase):
                "option":self.option
                }
         print("FDS __ ::", fds)
-        # self._save(kvals=fds, checkcol='sid')
+        self._save(kvals=fds, checkcol='sid')
         out = True
         return out
 

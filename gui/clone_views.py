@@ -37,7 +37,7 @@ class CloneTempers(ttk.Frame):
             tmprn.grid(column=i, row=0)
 
     def _make_table_row(self, master, line: models.VoiceTemperModel, row: int, new: bool = False):
-        print("MASTER OF TEMPER ROW  ",master)
+        # print("MASTER OF TEMPER ROW  ",master)
         for i, h in enumerate(self._columns):
             attr = getattr(line, h)
 
@@ -172,7 +172,7 @@ class CloneView(ttk.Frame):
         self.path_line = ttk.Frame(self)
         self.path_line_lbl = ttk.Entry(self.path_line,state="readonly")
         bt_txt = "Import" if self._new else "Replace"
-        self.path_line_btn = ttk.Button(self.path_line,text=bt_txt,command=self.voice_files)
+        self.path_line_btn = ttk.Button(self.path_line,text=bt_txt,image=ImgCache.get_image('file_search'), compound='left',command=self.voice_files)
         self.path_line_lbl.grid(column=0, row=0,sticky='w')
         self.path_line_btn.grid(column=1, row=0,sticky='e')
 
