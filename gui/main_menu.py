@@ -42,7 +42,7 @@ class FileMenu(tk.Menu):
         pass
 
     def show_settings(self):
-        pass
+        emit('system-event-bus', msg=SignalBusMsg(event_name='settings', data=[]))
 
     def export_text(self):
         pass
@@ -74,13 +74,14 @@ class ViewMenu(tk.Menu):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
 
-        self.add_command(label='1 Voices', image=ImgCache.get_image('voices'),compound='left',command=lambda :self.call_view('Voices'))
-        self.add_command(label='2 Script', image=ImgCache.get_image('script'),compound='left',command=lambda :self.call_view('Script'))
-        self.add_command(label='3 Settings', image=ImgCache.get_image('settings'),compound='left',command=lambda :self.call_view('Settings'))
+
+        self.add_command(label='Script', image=ImgCache.get_image('script'),compound='left',command=lambda :self.call_view('Script'))
+        self.add_command(label='Voices', image=ImgCache.get_image('voices'),compound='left',command=lambda :self.call_view('Voices'))
+        self.add_command(label='Settings', image=ImgCache.get_image('settings'),compound='left',command=lambda :self.call_view('Settings'))
 
     def call_view(self,name:str):
-        if name != 'Settings':
-            order = ['Voices','Script']
+        order = ['Script','Voices','Settings']
+        if name != 'Settings' :
             emit('system-event-bus',msg=SignalBusMsg(event_name='tab_switch',data=[order.index(name)]))
 
 

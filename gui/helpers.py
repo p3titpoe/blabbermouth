@@ -5,7 +5,9 @@ from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache,SignalBusMsg
 from logic import signaling as sig
 from logic.db_models import ScriptLineModel
 
-
+class TabTitles(ttk.Frame):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
 
 class ScriptLineTk(ttk.Frame):
     def __init__(self, master,cb_list:list = None, **kwargs):

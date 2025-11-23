@@ -58,28 +58,48 @@ s.configure("TNotebook", tabposition='n')
 s.configure('ConfigSection.TButton',borderwidth=0)
 s.configure('Title.TLabel',font=('Helvetica', 24))
 #
-ff:ConfigView = ConfigView(root)
-ff.pack(expand=True,fill='both')
+# ff:ConfigView = ConfigView(root)
+# ff.pack(expand=True,fill='both')
 
 print(int(False))
 
 
-#
+main_views = ttk.Notebook(root,width=1920)
+main_views.pack(expand=True, fill="both")
+
+txt = CloneView(main_views,Clones)
+
+outer_frm = ScriptView(main_views,sc,Clones)
+main_views.add(outer_frm,text="Script",image=ImgCache.get_image('script'),compound='left', sticky='nswe')
+main_views.add(txt,text="Voices",image=ImgCache.get_image('voices'),compound='left')
+main_views.select(0)
+
+def switch_tab(msg:SignalBusMsg):
+    print(len(main_views.tabs()))
+    if msg.event_name == 'tab_switch':
+
+        if msg.data[0] != 2:
+            main_views.select(msg.data[0])
+        else:
+            if len(main_views.tabs()) == 3:
+                main_views.select(msg.data[0])
 
 
-# main_views = ttk.Notebook(root,width=1920)
-# main_views.pack(expand=True, fill="both")
-#
-# txt = CloneView(main_views,Clones)
-#
-# outer_frm = ScriptView(main_views,sc,Clones)
-# main_views.add(txt,text="Voices",image=ImgCache.get_image('voices'),compound='left')
-# main_views.add(outer_frm,text="Script",image=ImgCache.get_image('script'),compound='left', sticky='nswe')
-# main_views.select(0)
-#
-# def switch_tab(msg:SignalBusMsg):
-#     if msg.event_name == 'tab_switch':
-#         main_views.select(msg.data[0])
-# sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
+def _on_close_setting(tab):
+    main_views.forget(tab)
+
+def _on_open_settings(msg: SignalBusMsg):
+    if msg.event_name == 'settings':
+        cfg = ConfigView(root)
+        main_views.add(cfg,text="Settings",image=ImgCache.get_image('settings'),compound='left', sticky='nswe')
+        # cb = ttk.Button(cfg,image=ImgCache.get_image("close_small"),command=lambda :_on_close_setting(cfg))
+        # cb.pack(side="right")
+        main_views.select(2)
+
+
+
+
+sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
+sig.subscribe('settings-open','system-event-bus',_on_open_settings)
 
 root.mainloop()
