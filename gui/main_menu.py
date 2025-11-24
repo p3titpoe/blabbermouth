@@ -5,14 +5,31 @@ from logic.signaling import subscribe,emit,subscribers
 from logic.fs_acces import open_scriptfile,save_txt_file
 from logic.helpers import SignalBusMsg,ImgCache
 from logic.db_models import get_script_list
+from logic.config import Config
 
 
 class RecentFiles(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
-        for x in get_script_list():
-            self.add_command(label=x[1],command=lambda :self.open_script(x[0]))
+        subscribe("RecentFiles","menu-event-bus",self.refresh)
+        self._make_history()
+
+    def _make_history(self):
+        order = Config.inner_settings.by_name('script_history').value
+        scripts = get_script_list()
+        print(order)
+        for b in order:
+            if b in scripts.keys():
+                sc = scripts[b]
+                self.add_command(label=sc,command=lambda :self.open_script(b))
+
+    def refresh(self,msg:SignalBusMsg):
+        if msg.event_name == "recent_files_refresh":
+            self.delete(0,'end')
+            self._make_history()
+
+
 
     def open_script(self,sid:int):
         emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))

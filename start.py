@@ -10,6 +10,7 @@ sig.new_signal('script-event-bus',{'msg':SignalBusMsg},"Msg bus for menu interac
 sig.new_signal('dialog-event-bus',{'msg':SignalBusMsg},"Msg bus for dialog interactions")
 sig.new_signal('render-bus',{'msg':SignalBusMsg},"Msg bus for render interactions")
 sig.new_signal('system-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root level interactions")
+sig.new_signal('menu-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root level interactions")
 
 
 sig.new_signal('script-inner-voice-switch',{'clonename':str},"Updates the voices list in script view")

@@ -422,10 +422,13 @@ class TransformedScriptModel(SqlBase):
             speech_by_tmprs[l.temper].append(l.speech)
         print(speech_by_tmprs)
 
-def get_script_list()->list:
+def get_script_list()->dict:
     qry = QueryObject(table='transformed',columns=["sid,label"])
     res = fetch_data(qry)
-    return res
+    out={}
+    for r in res:
+        out[r[0]] = r[1]
+    return out
 
 @dataclass
 class Clonelib:

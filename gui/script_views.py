@@ -4,6 +4,7 @@ from tkinter.messagebox import askyesno,showinfo
 from .main_menu import ConetxtMenu
 from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
 from logic import db_models as models
+from logic.config import Config
 from logic.helpers import ScriptUpdaterObject,SignalBusMsg
 from .helpers import ScriptLineTk
 from .roles_view import RoleLineTk,RoleControl
@@ -173,6 +174,13 @@ class ScriptView(ttk.Frame):
         self.script_clear(data)
         self.script_reload(data)
         self.rolectr.reload_controls(self._ts)
+        Config.inner_settings.by_name('last_script').value = data[0]
+        hist = Config.inner_settings.by_name('script_history').value
+        tmp = [x for x in hist if x != data[0]]
+        data.extend(tmp)
+        Config.inner_settings.by_name('script_history').value = data
+        Config.inner_settings.save_settings()
+        emit('menu-event-bus',msg=SignalBusMsg(event_name="recent_files_refresh",data=[]))
         print("SWIZCH B ",self._ts.chars)
 
     def role_add(self,data:list):
