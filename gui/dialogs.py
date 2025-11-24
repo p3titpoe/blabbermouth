@@ -12,7 +12,8 @@ class ScriptSelectionDialog(Dialog):
         # kwargs['strings'] = ""
         self.sc_list = get_script_list()
         revv = {v: k for k, v in self.sc_list.items()}
-        self._values = [self.sc_list[k] for k in Config.inner_settings.by_name('script_history').value]
+        # self._values = [self.sc_list[k] for k in Config.inner_settings.by_name('script_history').value]
+        self._values = [v for v in revv]
         self._trans = {i: revv[v] for i, v in enumerate(self._values)}
         super().__init__(master, **kwargs)
 

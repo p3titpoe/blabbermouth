@@ -64,9 +64,9 @@ class ScriptView(ttk.Frame):
 
     def make_listing(self):
         self.script_clear(data=[])
-
         for k,v in self._ts.script.listing.items():
                 dd = {'db':v,'k':k}
+
                 self.line_add([dd])
 
         self.canva.config(bg='#33393b',yscrollcommand=self.sb.set)
@@ -107,7 +107,9 @@ class ScriptView(ttk.Frame):
         item_gui.speech.insert(tk.END, item.speech)
 
         # get + set the selected voicemodel id
-        vx_idx = sc_voices.index(self._ts.chars.chars[item.char])
+        vx_idx=0
+        if self._ts.chars.chars[item.char] != '':
+            vx_idx = sc_voices.index(self._ts.chars.chars[item.char])
         item_gui.voice.current(vx_idx)
 
         # get + set the selected temper id

@@ -343,13 +343,14 @@ class TransformedScriptModel(SqlBase):
     """
     sid:int = None
     label:str = None
+    autoload:bool = True
     _chars:BaseCharTreeModel = field(init=False,default_factory=BaseCharTreeModel)
     _script:BaseScriptTreeModel = field(init=False,default_factory=BaseScriptTreeModel)
 
     def __post_init__(self):
         self._table = "transformed"
         last_sc = Config.inner_settings.by_name('last_script').value
-        if Config.sections['views'].by_name('reload_last_script').value and last_sc != 0:
+        if Config.sections['views'].by_name('reload_last_script').value and last_sc != 0 and self.autoload:
             self.sid = last_sc
             self.reload(self.sid)
 

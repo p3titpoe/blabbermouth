@@ -1,12 +1,14 @@
 import tkinter as tk
 from tkinter.messagebox import showinfo
-from tkinter.simpledialog import askinteger
+from tkinter.simpledialog import askinteger,askstring
+from tkinter.filedialog import askopenfilename
 from logic.signaling import subscribe,emit,subscribers
-from logic.fs_acces import open_scriptfile,save_txt_file
+from logic.txt_extract import read_file,reconstruct_script
 from logic.helpers import SignalBusMsg,ImgCache
-from logic.db_models import get_script_list
-from logic.config import Config
+from logic.db_models import get_script_list,TransformedScriptModel
+from logic.config import Config, ConfigSection
 from .dialogs import ScriptSelectionDialog
+from pathlib import Path
 
 
 class RecentFiles(tk.Menu):
@@ -54,15 +56,31 @@ class FileMenu(tk.Menu):
         self.add_command(label='Exit',command=master.master.destroy)
 
     def new_from_txt(self):
-        pass
-
+        fdlg = askopenfilename(initialdir='~/Desktop',filetypes=[('TXT','*.txt'),('All','*.*')])
+        if len(fdlg) != 0:
+            fdlg_p = Path(fdlg)
+            if fdlg_p.exists():
+                if fdlg_p.name.split(".")[1] in ['txt','text']:
+                    name = askstring("Info","Enter a label for the script")
+                    if name:
+                        new_ts = TransformedScriptModel(label=name, autoload=False)
+                        imported_txt = read_file(fdlg)
+                        sc = reconstruct_script(imported_txt)
+                        new_ts.from_txt(sc)
+                        new_ts.save()
+                        gg = [k for k in get_script_list()]
+                        # print(":::-----:::: ",gg)
+                        sct:ConfigSection = Config.sections['views']
+                        if sct.by_name('focus_new_script').value:
+                            emit('system-event-bus',msg=SignalBusMsg(event_name='script_switch',data=[gg[-1]]))
     def new_empty(self):
         pass
 
     def open_script(self):
         sid = ScriptSelectionDialog(self,title="Select Script")
         print("SID  ",sid.result)
-        emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid.result]))
+        if sid.result is not None:
+            emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid.result]))
 
     def save_script(self):
         emit('system-event-bus',msg=SignalBusMsg(event_name='script_save',data=[]))

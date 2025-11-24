@@ -10,7 +10,7 @@ class RoleControl(ttk.Frame):
     def __init__(self,master,sc:models.TransformedScriptModel,**kwargs):
         super().__init__(master,**kwargs)
         self.roleslist = sc._chars
-        print("******",sc)
+        # print("******",sc)
 
         self.lbl_title = ttk.Label(self,image=ImgCache.get_image('roles'),text="Role Control",compound='left')
         self.lbl_title.grid(column=0, row=0,sticky='ns')
@@ -42,11 +42,19 @@ class RoleControl(ttk.Frame):
             rl = RoleLineTk(self.rolectrl)
             rl.bind("<Button-3>",self.contxt_menu)
             rl.role.configure(text=role)
-            v_idx = models.Clones.clones_list.index(voice)
+            v_idx = 0
+            if voice in models.Clones.clones_list:
+                v_idx = models.Clones.clones_list.index(voice)
             rl.voices.configure(values=models.Clones.clones_list)
             rl.voices.current(v_idx)
+            rl.voices.bind('<<ComboboxSelected>>',self.cmb_update)
             rl.grid(column=0,row=cnt)
             cnt += 1
+
+    def cmb_update(self,event):
+        role = event.widget.master.role['text']
+        vx = event.widget.get()
+        self.roleslist.update(role,vx)
 
     def reload_controls(self,sc:models.TransformedScriptModel):
         for w in self.rolectrl.winfo_children():
