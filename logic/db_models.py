@@ -345,6 +345,10 @@ class TransformedScriptModel(SqlBase):
 
     def __post_init__(self):
         self._table = "transformed"
+        last_sc = Config.inner_settings.by_name('last_script').value
+        if Config.sections['views'].by_name('reload_last_script').value and last_sc != 0:
+            self.sid = last_sc
+            self.reload(self.sid)
 
     @property
     def script(self):

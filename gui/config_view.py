@@ -68,7 +68,8 @@ class SettingView(ttk.Frame):
             self.value.config(from_=0,to=to_,wrap=True)
 
         elif element in [ttk.Checkbutton]:
-            self.value.state(['selected'])
+            if self._cfg.value:
+                self.value.state(['selected'])
             # self.value.set(int(self._cfg.value))
 
         self.value.bind('<FocusOut>',self._update_val)

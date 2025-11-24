@@ -10,12 +10,12 @@ from .roles_view import RoleLineTk,RoleControl
 
 
 class ScriptView(ttk.Frame):
-    def __init__(self, master, sc,clones,**kwargs):
+    def __init__(self, master,**kwargs):
         super().__init__(master, **kwargs)
         self.configure(padding=[5,0])
-        self._ts:models.TransformedScriptModel = sc
+        self._ts:models.TransformedScriptModel = models.TransformedScriptModel()
         self.canva = tk.Canvas(self)
-        self.rolectr = RoleControl(self, sc,name="rolectrl")
+        self.rolectr = RoleControl(self, self._ts,name="rolectrl")
         self.rolectr.bind("<Button-3>",self.contxt_menu)
 
         self.sb = ttk.Scrollbar(self,command=self.canva.yview )
@@ -27,7 +27,7 @@ class ScriptView(ttk.Frame):
         self.script.bind("<Button-3>",self.contxt_menu)
         self.canva.create_window(0,0,anchor="nw", window=self.script)
 
-        self.make_listing(sc)
+        self.make_listing(self._ts)
         # self.bind("<Destroy>",self.on_destroy)
 
         subscribe('scriptview-tmpr-list','script-inner-voice-switch',self.new_temper_list)

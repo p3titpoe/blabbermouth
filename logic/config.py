@@ -16,6 +16,7 @@ class ConfigSetting(SqlBase):
         self._table = 'config'
         self._type_trans = self._make_translib()
 
+
     def _make_translib(self)->dict:
         out = {'str': str,
              'list': list,
@@ -63,7 +64,7 @@ class ConfigSetting(SqlBase):
 
     def save(self):
         out = False
-        valsett = [self.oftype,self.value]
+        valsett = [self._oftype,self.value]
         fds = {"sid": self.sid,
                "section":self._section,
                "name":self.name,
@@ -106,6 +107,11 @@ class ConfigSection:
     def name(self)->str:
         return self._section_name
 
+    def by_name(self,name:str)->ConfigSetting|None:
+        if name in self._reg:
+            idx = self._reg[name]
+            return self._parent._settings_shortcut[idx]
+
     def add_setting(self,sett:ConfigSetting):
         if sett.name not in self._reg:
             self._reg[sett.name] = sett.sid
@@ -134,6 +140,10 @@ class ConfigModel:
     @property
     def sections_list(self)->list:
         return [s for s in self._sections]
+
+    @property
+    def inner_settings(self)->ConfigSection:
+        return self._sections['inner']
 
 
     def __post_init__(self):
