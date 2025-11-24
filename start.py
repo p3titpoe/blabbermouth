@@ -74,7 +74,7 @@ main_views.select(0)
 
 def switch_tab(msg:SignalBusMsg):
     # print(len(main_views.tabs()))
-    print("BLABLABLA")
+    print("SWITCH_TAB ", msg)
     if msg.event_name == 'tab_switch':
         indices = [i for i,x in enumerate(main_views.tabs())]
         lib = {0:[ScriptView,'Scripts'],

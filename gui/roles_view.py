@@ -47,3 +47,8 @@ class RoleControl(ttk.Frame):
             rl.voices.current(v_idx)
             rl.grid(column=0,row=cnt)
             cnt += 1
+
+    def reload_controls(self,sc:models.TransformedScriptModel):
+        for w in self.rolectrl.winfo_children():
+            w.destroy()
+        self.make_controls(sc)

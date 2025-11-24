@@ -1,5 +1,7 @@
 import tkinter as tk
-from logic.signaling import subscribe,emit
+from tkinter.messagebox import showinfo
+from tkinter.simpledialog import askinteger
+from logic.signaling import subscribe,emit,subscribers
 from logic.fs_acces import open_scriptfile,save_txt_file
 from logic.helpers import SignalBusMsg,ImgCache
 from logic.db_models import get_script_list
@@ -10,13 +12,16 @@ class RecentFiles(tk.Menu):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
         for x in get_script_list():
-            self.add_command(label=x[1],command=lambda :master.open_script(x[0]))
+            self.add_command(label=x[1],command=lambda :self.open_script(x[0]))
+
+    def open_script(self,sid:int):
+        emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))
 
 class FileMenu(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.config(tearoff=False)
-        self.add_command(label='Open Script', image=ImgCache.get_image('script_load'),compound='left',command=self.new_from_txt)
+        self.add_command(label='Open Script', image=ImgCache.get_image('script_load'),compound='left',command=self.open_script)
         self.add_cascade(label='Recent...', image=ImgCache.get_image('recent'),compound='left',menu=RecentFiles(self))
         self.add_separator()
         self.add_command(label='New Script from text',command=self.new_from_txt)
@@ -38,8 +43,9 @@ class FileMenu(tk.Menu):
     def new_empty(self):
         pass
 
-    def open_script(self,sid:int):
-        pass
+    def open_script(self):
+        sid = askinteger('BLAB','blalbl',minvalue=5,maxvalue=6,initialvalue=5)
+        emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))
 
     def show_settings(self):
         emit('system-event-bus', msg=SignalBusMsg(event_name='tab_switch', data=[2]))
@@ -61,7 +67,8 @@ class EditMenu(tk.Menu):
 
 
     def add_line_to_script(self):
-        pass
+        msg = SignalBusMsg('line_add')
+        emit('script-event-bus', msg=msg)
 
     def add_clone(self):
         pass

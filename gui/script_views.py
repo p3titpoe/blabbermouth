@@ -27,18 +27,21 @@ class ScriptView(ttk.Frame):
         self.script.bind("<Button-3>",self.contxt_menu)
         self.canva.create_window(0,0,anchor="nw", window=self.script)
 
-        self.make_listing(self._ts)
-        # self.bind("<Destroy>",self.on_destroy)
+        self.make_listing()
 
         subscribe('scriptview-tmpr-list','script-inner-voice-switch',self.new_temper_list)
+        subscribe('ScriptView', 'system-event-bus', self._dispatch)
 
     def _dispatch(self,msg:SignalBusMsg):
+        print("DISPATCH ", msg)
+
         skel = {'line_add': self.line_add,
                 'line_delete': self.line_delete,
                 'script_save':self.script_save,
                 'script_export':self.script_export,
                 'script_clear':self.script_clear,
                 'script_reload':self.script_reload,
+                'script_switch':self.script_switch,
                 'role_add':self.role_add,
                 'line-role-switch':self.line_role_switch}
         if msg.event_name in skel:
@@ -52,19 +55,16 @@ class ScriptView(ttk.Frame):
 
     def chk_sub(self):
          reglist = [x for x in subscribers.registry_by_name.keys()]
-         subs = f"Scriptview-{self._ts.sid}"
+         subs = f"Scriptview"
          if subs in reglist:
             pass
          else:
             subscribe(subs,'script-event-bus',self._dispatch)
 
-    def make_listing(self,sc:models.TransformedScriptModel):
-        self._tsc = sc
+    def make_listing(self):
         self.script_clear(data=[])
 
-        sc_voices = [k for k in models.Clones.clones]
-        cnt = 1
-        for k,v in self._tsc.script.listing.items():
+        for k,v in self._ts.script.listing.items():
                 dd = {'db':v,'k':k}
                 self.line_add([dd])
 
@@ -81,7 +81,7 @@ class ScriptView(ttk.Frame):
         self.chk_sub()
 
     def on_destroy(self,event):
-        unsubscribe(f"Scriptview-{self._ts.sid}")
+        unsubscribe(f"Scriptview")
         unsubscribe('scriptview-tmpr-list')
 
     def line_add(self,data:list):
@@ -89,7 +89,7 @@ class ScriptView(ttk.Frame):
         item = models.ScriptLineModel()
         item.speech = 'Write here..'
         item.char = self._ts.chars.roles[0]
-        k = [x for x in self._tsc.script.listing.keys()]
+        k = [x for x in self._ts.script.listing.keys()]
         k = sorted(k,reverse=True)[0]
         item.linenr = k+1
 
@@ -100,13 +100,13 @@ class ScriptView(ttk.Frame):
 
         item_gui.bind("<Button-3>", self.contxt_menu)
         item_gui.set_listnr(item.linenr)
-        item_gui.role.configure(values=self._tsc.chars.roles)
-        r_idx = self._tsc.chars.roles.index(item.char)
+        item_gui.role.configure(values=self._ts.chars.roles)
+        r_idx = self._ts.chars.roles.index(item.char)
         item_gui.role.current(r_idx)
         item_gui.speech.insert(tk.END, item.speech)
 
         # get + set the selected voicemodel id
-        vx_idx = sc_voices.index(self._tsc.chars.chars[item.char])
+        vx_idx = sc_voices.index(self._ts.chars.chars[item.char])
         item_gui.voice.current(vx_idx)
 
         # get + set the selected temper id
@@ -165,7 +165,15 @@ class ScriptView(ttk.Frame):
             w.destroy()
 
     def script_reload(self,data:list):
-        self.make_listing(self._ts)
+        self.make_listing()
+
+    def script_switch(self,data:list):
+        print("SWIZCH ",data)
+        self._ts.switch_script(data[0])
+        self.script_clear(data)
+        self.script_reload(data)
+        self.rolectr.reload_controls(self._ts)
+        print("SWIZCH B ",self._ts.chars)
 
     def role_add(self,data:list):
         print(data)

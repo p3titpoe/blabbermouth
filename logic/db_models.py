@@ -218,6 +218,9 @@ class BaseScriptTreeModel:
     def listing(self):
         return self._reg
 
+    def clear_registry(self):
+        self._reg ={}
+
     def add(self,line:ScriptLineModel):
             position = len(self._reg)+1
             line.linenr = position
@@ -358,6 +361,11 @@ class TransformedScriptModel(SqlBase):
     def chars(self):
         return self._chars
 
+    def switch_script(self,sid:int):
+        print("MODEL_SWITCH",sid)
+        self.sid = sid
+        self.reload(self.sid)
+
     def from_db(self,keyvals:dict):
         for key,val in keyvals.items():
             if key == 'chars':
@@ -366,6 +374,7 @@ class TransformedScriptModel(SqlBase):
             elif key == 'script':
                 # print("SCRIPTVAL :::: ", val)
                 jst:list = loads(val)
+                self._script.clear_registry()
                 for v in jst:
                     line = ScriptLineModel()
                     line.from_db(v)
