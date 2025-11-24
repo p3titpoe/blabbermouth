@@ -6,6 +6,7 @@ from logic.fs_acces import open_scriptfile,save_txt_file
 from logic.helpers import SignalBusMsg,ImgCache
 from logic.db_models import get_script_list
 from logic.config import Config
+from .dialogs import ScriptSelectionDialog
 
 
 class RecentFiles(tk.Menu):
@@ -29,8 +30,6 @@ class RecentFiles(tk.Menu):
             self.delete(0,'end')
             self._make_history()
 
-
-
     def open_script(self,sid:int):
         emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))
 
@@ -44,7 +43,7 @@ class FileMenu(tk.Menu):
         self.add_command(label='New Script from text',command=self.new_from_txt)
         self.add_command(label='New Script Project',command=self.new_empty)
         self.add_separator()
-        self.add_command(label='Save Script', image=ImgCache.get_image('save'),compound='left',command=self.new_from_txt)
+        self.add_command(label='Save Script', image=ImgCache.get_image('save'),compound='left',command=self.save_script)
         self.add_command(label='Duplicate Script' , image=ImgCache.get_image('script_duplicate'),compound='left', command=self.new_from_txt)
         self.add_separator()
         self.add_command(label='Export to text',command=self.export_text,image=ImgCache.get_image('script_export_to_txt'),compound='left')
@@ -61,8 +60,12 @@ class FileMenu(tk.Menu):
         pass
 
     def open_script(self):
-        sid = askinteger('BLAB','blalbl',minvalue=5,maxvalue=6,initialvalue=5)
-        emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))
+        sid = ScriptSelectionDialog(self,title="Select Script")
+        print("SID  ",sid.result)
+        emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid.result]))
+
+    def save_script(self):
+        emit('system-event-bus',msg=SignalBusMsg(event_name='script_save',data=[]))
 
     def show_settings(self):
         emit('system-event-bus', msg=SignalBusMsg(event_name='tab_switch', data=[2]))
