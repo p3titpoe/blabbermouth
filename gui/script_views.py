@@ -142,6 +142,7 @@ class ScriptView(ttk.Frame):
         if dlg:
             w = lines[out]
             w.destroy()
+            self._ts.script.remove(out)
 
     def script_save(self,data:list):
         silent = False
@@ -169,7 +170,7 @@ class ScriptView(ttk.Frame):
         self.make_listing()
 
     def script_switch(self,data:list):
-        print("SWIZCH ",data)
+        # print("SWIZCH ",data)
         self._ts.switch_script(data[0])
         self.script_clear(data)
         self.script_reload(data)
@@ -181,7 +182,7 @@ class ScriptView(ttk.Frame):
         Config.inner_settings.by_name('script_history').value = data
         Config.inner_settings.save_settings()
         emit('menu-event-bus',msg=SignalBusMsg(event_name="recent_files_refresh",data=[]))
-        print("SWIZCH B ",self._ts.chars)
+        # print("SWIZCH B ",self._ts.chars)
 
     def role_add(self,data:list):
         print(data)

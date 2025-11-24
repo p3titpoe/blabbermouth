@@ -71,7 +71,7 @@ class ConfigSetting(SqlBase):
                "value":dumps(valsett),
                "option":self.option
                }
-        print("FDS __ ::", fds)
+        # print("FDS __ ::", fds)
         self._save(kvals=fds, checkcol='sid')
         out = True
         return out

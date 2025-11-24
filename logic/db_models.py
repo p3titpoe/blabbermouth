@@ -400,12 +400,12 @@ class TransformedScriptModel(SqlBase):
         fds['label'] = label
         out = False
         if self.sid is None:
-            print("FDS ** ::",fds)
+            # print("FDS ** ::",fds)
             self._create(fds,['chars','script'])
             out = True
         else:
             fds['sid'] = self.sid
-            print("FDS __ ::",fds)
+            # print("FDS __ ::",fds)
             self._save(kvals=fds,checkcol='sid')
             out = True
         return out
