@@ -29,6 +29,11 @@ def icon_set(name:str)->PhotoImage:
 class ImageCache:
     _reg:dict = field(init=False,default_factory=dict)
     _path:str = f"{main_dir}/gui/iconfont/"
+    images:tuple = field(init=False,default_factory=tuple)
+
+    def __post_init__(self):
+        pass
+
 
     @property
     def avaiable(self)->list[str]:
@@ -54,6 +59,23 @@ class ImageCache:
             self._reg[name] = rndr_img
         return self._reg[name]
 
+    def rt_tabs(self):
+        self.images = (
+            PhotoImage("img_close", data='''
+                        R0lGODlhCAAIAMIBAAAAADs7O4+Pj9nZ2Ts7Ozs7Ozs7Ozs7OyH+EUNyZWF0ZWQg
+                        d2l0aCBHSU1QACH5BAEKAAQALAAAAAAIAAgAAAMVGDBEA0qNJyGw7AmxmuaZhWEU
+                        5kEJADs=
+                        '''),
+            PhotoImage("img_closeactive", data='''
+                        R0lGODlhCAAIAMIEAAAAAP/SAP/bNNnZ2cbGxsbGxsbGxsbGxiH5BAEKAAQALAAA
+                        AAAIAAgAAAMVGDBEA0qNJyGw7AmxmuaZhWEU5kEJADs=
+                        '''),
+            PhotoImage("img_closepressed", data='''
+                        R0lGODlhCAAIAMIEAAAAAOUqKv9mZtnZ2Ts7Ozs7Ozs7Ozs7OyH+EUNyZWF0ZWQg
+                        d2l0aCBHSU1QACH5BAEKAAQALAAAAAAIAAgAAAMVGDBEA0qNJyGw7AmxmuaZhWEU
+                        5kEJADs=
+                    ''')
+        )
 ImgCache = ImageCache()
 
 

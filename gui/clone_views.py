@@ -141,16 +141,16 @@ class CloneTempers(ttk.Frame):
 
 
 class CloneView(ttk.Frame):
-    def __init__(self, master, clones: models.Clonelib, **kwargs):
+    def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.active_voice: models.VoiceCloneModel = None
-        self.clones: models.Clonelib = clones
+        self.clones: models.Clonelib = models.Clones
         self._new = False
 
         self.lbl_combo = ttk.Label(self,image=ImgCache.get_image('voices'), text="Edit Voice:",compound='left')
         self.lbl_combo.grid(column=1, row=1, sticky="e")
 
-        self.chooser = ttk.Combobox(self, values=[k for k in clones.clones])
+        self.chooser = ttk.Combobox(self, values=[k for k in self.clones.clones])
         self.chooser.bind('<<ComboboxSelected>>', self.voice_sel)
         # self.chooser.bind('<<ComboboxS>>', self.voice_sel)
         self.chooser.state(["readonly"])

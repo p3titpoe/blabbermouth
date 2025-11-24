@@ -42,7 +42,7 @@ class FileMenu(tk.Menu):
         pass
 
     def show_settings(self):
-        emit('system-event-bus', msg=SignalBusMsg(event_name='settings', data=[]))
+        emit('system-event-bus', msg=SignalBusMsg(event_name='tab_switch', data=[2]))
 
     def export_text(self):
         pass
@@ -81,8 +81,7 @@ class ViewMenu(tk.Menu):
 
     def call_view(self,name:str):
         order = ['Script','Voices','Settings']
-        if name != 'Settings' :
-            emit('system-event-bus',msg=SignalBusMsg(event_name='tab_switch',data=[order.index(name)]))
+        emit('system-event-bus',msg=SignalBusMsg(event_name='tab_switch',data=[order.index(name)]))
 
 
 
