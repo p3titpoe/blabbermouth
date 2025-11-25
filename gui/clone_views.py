@@ -2,6 +2,7 @@ import tkinter as tk
 import logic.db_models as models
 from tkinter import ttk
 from tkinter.simpledialog import askstring
+from gui.dialogs import AskString
 from tkinter.filedialog import askopenfilename
 from tkinter.messagebox import showinfo,askyesno
 from pathlib import Path
@@ -23,13 +24,6 @@ class CloneTempers(ttk.Frame):
         self._columns = ['label', 'cfg', 'exa', 'tmp']
         self._defaults = ['daname', 0.2, 0.4, 0.7]
 
-        # self._make_heaaders()
-        #
-        # self.frm_result = ttk.Frame(self,name="result")
-        # self.frm_result.grid(column=0, row=1,columnspan=7)
-        #
-        # self.btn_add = ttk.Button(self, text="New temper",command=self.add_temper)
-        # self.btn_add.grid(column=0, row=2)
 
     def _make_heaaders(self):
         for i, c in enumerate(self._columns):
@@ -124,7 +118,7 @@ class CloneTempers(ttk.Frame):
         pass
 
     def add_temper(self):
-        mb = askstring("Add Temper", "Unique Temper name")
+        mb = AskString(self, "Unique Temper name")
         if mb:
             if mb not in self._tmprs.tempers:
                 self.add_temper_con(mb)
@@ -296,7 +290,7 @@ class CloneView(ttk.Frame):
 
     def new_voice(self):
         self._new = True
-        new_voice_name = askstring('New Voice','New voice name')
+        new_voice_name = AskString(self,'New voice name').show()
         if new_voice_name not in models.Clones.clones_list and new_voice_name is not None:
             cvc = models.VoiceCloneModel(name=new_voice_name,descr="def",file_path=new_voice_name,lang='eng')
             models.Clones.add_clone(cvc)

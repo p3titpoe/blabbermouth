@@ -7,7 +7,7 @@ from logic.txt_extract import read_file,reconstruct_script
 from logic.helpers import SignalBusMsg,ImgCache
 from logic.db_models import get_script_list,TransformedScriptModel
 from logic.config import Config, ConfigSection
-from .dialogs import ScriptSelectionTTKDialog,NewEmptyScriptDialog,EmptyScriptTTKDialog
+from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog
 from pathlib import Path
 
 class RecentFiles(tk.Menu):
@@ -81,10 +81,10 @@ class FileMenu(tk.Menu):
             print(new_ts)
 
     def open_script(self):
-        sid = ScriptSelectionTTKDialog(self.master.master)
-        print("SID  ",sid.result)
-        if sid.result is not None:
-            emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid.result]))
+        sid = ScriptSelectionTTKDialog(self.master.master).show()
+        print("SID  ",sid)
+        if sid is not None:
+            emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))
 
     def save_script(self):
         emit('system-event-bus',msg=SignalBusMsg(event_name='script_save',data=[]))

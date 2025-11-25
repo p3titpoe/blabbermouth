@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter.simpledialog import Dialog
 from tkinter import ttk
 from tkinter.messagebox import showerror
-from gui.helpers import place_window
+from gui.logic import place_window
 from logic.db_models import get_script_list,Clones
 from logic.config import Config
 from logic.helpers import ImgCache
@@ -24,6 +24,9 @@ class BaseTTKDialog(tk.Toplevel):
         self._init_growth = False
         self._init_pos = []
         self.configure(bg='#33393b')
+        self.transient(master)
+
+
         self.dlg_body = ttk.Frame(self)
         self.dlg_footer = ttk.Frame(self)
         self.dlg_body.grid(column=0, row=0, sticky='news')
@@ -107,8 +110,12 @@ class ScriptSelectionTTKDialog(BaseTTKDialog):
         sep.pack(fill='x',expand=True,pady=5,padx=5)
         self.cmb = ttk.Combobox(parent,values=self._values)
         self.cmb.current(0)
+        self.cmb.bind("<<ComboboxSelected>>",self._on_list_chose)
         self.cmb.pack(fill='both',expand=True,pady=5,padx=5)
         return self.cmb
+
+    def _on_list_chose(self,event):
+        self._on_ok()
 
     def validate(self):
         out = False
@@ -159,7 +166,6 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.geometry("610x480")
-        self.transient(master)
         self.resizable(False,True)
         # self.title = "New Empty Script"
 
@@ -229,29 +235,29 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
                            'chars':dumps(role_list)}
         return out
 
-
-class NewEmptyScriptDialog(Dialog):
-    def __init__(self, master, **kwargs):
-        self._listnr = 0
-
+class AskString(BaseTTKDialog):
+    def __init__(self, master,msg:str ,**kwargs):
+        self.msg = msg
         super().__init__(master, **kwargs)
-        # self.configure(bg='#33393b')
-        # self.geometry("320x240")
-        # self.transient()
-        self.resizable(False,False)
-        self.title = "New Empty Script"
-        # self.config(bg='#33393b')
-    def body(self, master):
-        lbl_name=ttk.Label(master,text="Name")
-        lbl_name.grid(column=0,row=self._listnr,sticky='news',padx=5)
-        self.name_e = ttk.Entry(master)
-        self.name_e.grid(column=1,row=self._listnr,sticky='news',padx=5)
-        self._listnr += 1
-        sep = ttk.Separator(master,orient='horizontal')
-        sep.grid(column=0,row=self._listnr,columnspan=2,sticky='news',padx=5)
-        self._listnr += 1
-        lbl_roles=ttk.Label(master,text="Roles")
-        lbl_roles.grid(column=0,row=self._listnr,sticky='news',padx=5)
-        self.roles_e = ttk.Entry(master)
-        self.roles_e.grid(column=1,row=self._listnr,sticky='news',padx=5)
-        self._listnr += 1
+        self.geometry("300x120")
+        self.transient(master)
+
+    def make_body(self, parent):
+        msg_lbl = ttk.Label(parent,text=self.msg)
+        msg_lbl.pack(fill='both',padx=5)
+        self.askentry = ttk.Entry(parent)
+        self.askentry.pack(fill='x')
+        return self.askentry
+
+    def validate(self):
+        out = False
+
+        if self.askentry.get() != "":
+            self.result = self.askentry.get()
+            out = True
+
+        return out
+
+
+
+

@@ -1,3 +1,5 @@
+from pygments.styles.dracula import background
+
 from logic import signaling as sig
 from logic.helpers import ScriptUpdaterObject, SignalBusMsg
 from logic.db_models import QueryObject,TransformedScriptModel,Clones,ScriptLineModel
@@ -25,8 +27,8 @@ from tkinter import ttk
 
 from gui.config_view import Config,ConfigView
 from logic.helpers import icon_set,ImgCache,main_dir
-from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_style
-from gui.helpers import place_window
+from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_style,RoundedCanvas,Notification
+from gui import place_window
 from logic.datab.sqlite_adapt import fetch_data
 
 def test_script_db():
@@ -51,12 +53,19 @@ sc = test_script_db()
 root = tk.Tk()
 root.tk.call('lappend', 'auto_path', f'{main_dir}/gui/tkthemes/awthemes-10.4.0/')
 root.tk.call('package', 'require', 'awdark')
+root.wm_attributes('-alpha', 1.0)
+root.wm_attributes("-topmost", True)
+# root.wm_attributes("-transparent", True)
+
 root.title("VoiceGenerator")
 root.geometry('1920x1080')
 root.config(menu=MainMenuBar(root))
 ImgCache.rt_tabs()
 s = init_style()
-
+# c_wx, c_hy = [350,200]
+# canvas = RoundedCanvas(root, width=c_wx, height=c_hy)
+# canvas.create_rounded_box(0,0,c_wx,c_hy,40,'#33393b')
+# canvas.pack()
 #
 # ff:ConfigView = ConfigView(root)
 # ff.pack(expand=True,fill='both')
@@ -97,6 +106,6 @@ def switch_tab(msg:SignalBusMsg):
 
 sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
 place_window(root)
-print(root.winfo_geometry())
+# fr = Notification(root)
 
 root.mainloop()

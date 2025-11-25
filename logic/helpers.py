@@ -1,4 +1,5 @@
 from dataclasses import dataclass,field
+from PIL import ImageTk,Image
 from pathlib import Path
 from tkinter import PhotoImage
 
@@ -54,7 +55,10 @@ class ImageCache:
 
     def load_img(self,name:str)->PhotoImage:
         file = f"{self._path}{name}.png"
-        rndr_img = PhotoImage(file=file)
+        # rndr_img = PhotoImage(file=file)
+        limg = Image.open(file)
+        limg.apply_transparency()
+        rndr_img = ImageTk.PhotoImage(limg)
         if name not in self._reg:
             self._reg[name] = rndr_img
         return self._reg[name]
