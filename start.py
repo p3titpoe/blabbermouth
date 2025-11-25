@@ -26,6 +26,7 @@ from tkinter import ttk
 from gui.config_view import Config,ConfigView
 from logic.helpers import icon_set,ImgCache,main_dir
 from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_style
+from gui.helpers import place_window
 from logic.datab.sqlite_adapt import fetch_data
 
 def test_script_db():
@@ -95,5 +96,7 @@ def switch_tab(msg:SignalBusMsg):
 
 
 sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
+place_window(root)
+print(root.winfo_geometry())
 
 root.mainloop()
