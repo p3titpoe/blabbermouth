@@ -1,26 +1,16 @@
-from pygments.styles.dracula import background
-
 from logic import signaling as sig
 from logic.helpers import ScriptUpdaterObject, SignalBusMsg
 from logic.db_models import QueryObject,TransformedScriptModel,Clones,ScriptLineModel
 
-
-sig.new_signal('script-update-tempers',{'tmprs':ScriptUpdaterObject},"Updates the tempers list in script view")
-sig.new_signal('script-update-voices',{'voices':ScriptUpdaterObject},"Updates the voices list in script view")
-sig.new_signal('script-update-roles',{'roles':ScriptUpdaterObject},"Updates the voices list in script view")
 sig.new_signal('script-event-bus',{'msg':SignalBusMsg},"Msg bus for menu interactions")
+sig.new_signal('srciptline-event-bus',{'msg':ScriptUpdaterObject},"Msg bus for system / root level interactions")
+sig.new_signal('script-inner-voice-switch',{'clonename':str},"Updates the voices list in script view")
+sig.new_signal('script-inner-character-switch',{'clonename':str},"Updates the voices list in script view")
+sig.new_signal('roleline-event-bus',{'msg':ScriptUpdaterObject},"Msg bus for system / root level interactions")
 sig.new_signal('dialog-event-bus',{'msg':SignalBusMsg},"Msg bus for dialog interactions")
 sig.new_signal('render-bus',{'msg':SignalBusMsg},"Msg bus for render interactions")
 sig.new_signal('system-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root level interactions")
 sig.new_signal('menu-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root level interactions")
-
-
-sig.new_signal('script-inner-voice-switch',{'clonename':str},"Updates the voices list in script view")
-sig.new_signal('script-inner-character-switch',{'clonename':str},"Updates the voices list in script view")
-sig.new_signal('role-voice-switch',{'sco':ScriptUpdaterObject},"Updates the voices list in script view")
-sig.new_signal('role-rename',{'sco':ScriptUpdaterObject},"Updates the voices list in script view")
-
-
 
 import tkinter as tk
 from tkinter import ttk
@@ -107,5 +97,7 @@ def switch_tab(msg:SignalBusMsg):
 sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
 place_window(root)
 # fr = Notification(root)
-
+def print_subscribers():
+    for k,v in sig.subscribers.parent._lnks.items():
+        print(k," --> ",v)
 root.mainloop()

@@ -21,7 +21,7 @@ class RoleControl(ttk.Frame):
         self.rolectrl.grid(column=0,row=2,sticky="w")
 
         self.grid_columnconfigure(0,weight=1,minsize=10)
-        subscribe(f'rolectrl-roles', 'role-rename', self.rename_role)
+        subscribe(f'rolectrl-roles', 'roleline-event-bus', self.rename_role)
 
     def contxt_menu(self,event):
         # print(event)
@@ -30,16 +30,18 @@ class RoleControl(ttk.Frame):
         cm =ConetxtMenu(self,www.winfo_name())
         cm.post(event.x_root, event.y_root)
 
-    def rename_role(self,sco:ScriptUpdaterObject):
-        new_reg = {k if k != sco.char else sco.data[0] : v for k,v in self.roleslist.chars.items() }
-        self.roleslist._reg = new_reg
-        ssco = ScriptUpdaterObject(data=self.roleslist.roles,char=sco.char)
-        emit('script-update-roles',roles=ssco)
+    def rename_role(self,msg:ScriptUpdaterObject):
+        if msg.event_name == 'rename_role':
+            new_reg = {k if k != msg.char else msg.data[0] : v for k,v in self.roleslist.chars.items() }
+            self.roleslist._reg = new_reg
+            ssco = ScriptUpdaterObject(event_name='update_roles',data=self.roleslist.roles,char=sco.char)
+            emit('srciptline-event-bus',msg=ssco)
 
     def make_controls(self,sc:models.TransformedScriptModel):
         cnt=0
         for role,voice in sc.chars.chars.items():
             rl = RoleLineTk(self.rolectrl)
+            rl.listnr = cnt
             rl.bind("<Button-3>",self.contxt_menu)
             rl.role.configure(text=role)
             v_idx = 0
@@ -52,9 +54,13 @@ class RoleControl(ttk.Frame):
             cnt += 1
 
     def cmb_update(self,event):
+        print(f"ROLELINE-{event.widget.master.listnr} ")
         role = event.widget.master.role['text']
         vx = event.widget.get()
+        vxid = event.widget.current()
+        sco = ScriptUpdaterObject(event_name="switch_role_voice",data=[vxid],char=role)
         self.roleslist.update(role,vx)
+        emit('srciptline-event-bus',msg=sco)
 
     def reload_controls(self,sc:models.TransformedScriptModel):
         for w in self.rolectrl.winfo_children():

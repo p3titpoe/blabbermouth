@@ -86,9 +86,9 @@ class CloneTempers(ttk.Frame):
             if vt != 'normal':
                 self._tmprs.remove(vt)
                 vc: models.VoiceCloneModel = self._parent.active_voice
-                sco = ScriptUpdaterObject(data=self._tmprs.tempers, voice=vc.name)
+                sco = ScriptUpdaterObject(event_name='uodate_tempers',data=self._tmprs.tempers, voice=vc.name)
                 print("DEL TEMP :: ", sco)
-                emit('script-update-tempers', tmprs=sco)
+                emit('scriptline-event-bus', msg=sco)
                 self.make_table()
             else:
                 showinfo('Error', 'Default can not removed!')
@@ -108,8 +108,8 @@ class CloneTempers(ttk.Frame):
         if res > 0:
             t.reload(res)
             vc: models.VoiceCloneModel = self._parent.active_voice
-            sco = ScriptUpdaterObject(data=self._tmprs.tempers, voice=vc.name)
-            emit('script-update-tempers', tmprs=sco)
+            sco = ScriptUpdaterObject(event_name='update_tempers',data=self._tmprs.tempers, voice=vc.name)
+            emit('scriptline-event-bus', tmprs=sco)
             print("SAVW TEMP :: ", sco)
 
             showinfo('Success', f'Temper {t.label} has been saved')
@@ -324,8 +324,8 @@ class CloneView(ttk.Frame):
                     self.path_line_lbl.insert(tk.END,cp)
                     self.path_line_lbl.configure(state="readonly")
                 if self._new:
-                    sco = ScriptUpdaterObject(data=self.clones.clones_list, char=self.charname.get())
-                    emit('script-update-voices', voices=sco)
+                    sco = ScriptUpdaterObject(event_name='update_voices',data=self.clones.clones_list, char=self.charname.get())
+                    emit('scriptline-event-bus', msg=sco)
 
         for k, v in trans.items():
             setattr(vc, k, v)
@@ -342,6 +342,6 @@ class CloneView(ttk.Frame):
             self.chooser.configure(values=self.clones.clones_list)
             self.chooser.current(sel_pos)
             self.voice_sel(self.chooser)
-            sco = ScriptUpdaterObject(data=self.clones.clones_list, char=sel)
-            emit('script-update-voices',voices=sco)
+            sco = ScriptUpdaterObject(event_name='update_voices',data=self.clones.clones_list, char=sel)
+            emit('script-update-voices',msg=sco)
             showinfo("Info",f"{sel} deleted")

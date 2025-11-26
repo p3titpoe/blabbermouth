@@ -77,12 +77,32 @@ class ScriptLineTk(ttk.Frame):
         self._listnr = value
         self._make_subs()
 
+    def _dis_sco(self,msg:ScriptUpdaterObject):
+        self._dispatch(msg)
+
+    def _dis_msg(self,msg:SignalBusMsg):
+        self._dispatch(msg)
+
+    def _dispatch(self,msg:ScriptUpdaterObject|SignalBusMsg):
+        # print(f"SCRIPTLINE-{self._listnr} DIS :: ", msg)
+
+        lib = {'update_tempers':self.update_tempers,
+               'update_voices':self.update_voices,
+               'update_roles':self.update_roles,
+               'switch_role_voice':self.voice_switch,
+               'internal-role-switch':self._on_internal_role_switch
+               }
+        if msg.event_name in lib:
+            func = lib[msg.event_name](msg)
+
+
     def _make_subs(self):
-        sig.subscribe(f'scriptline-{self.listnr}-tempers', 'script-update-tempers', self.update_tempers)
-        sig.subscribe(f'scriptline-{self.listnr}-voices', 'script-update-voices', self.update_voices)
-        sig.subscribe(f'scriptline-{self.listnr}-roles', 'script-update-roles', self.update_roles)
-        sig.subscribe(f'scriptline-{self.listnr}-roles-sw', 'role-voice-switch', self.voice_switch)
-        sig.subscribe(f'scriptline-{self.listnr}-roles-i','script-event-bus',self._on_internal_role_switch)
+        # sig.subscribe(f'scriptline-{self.listnr}-tempers', 'script-update-tempers', self.update_tempers)
+        # sig.subscribe(f'scriptline-{self.listnr}-voices', 'script-update-voices', self.update_voices)
+        # sig.subscribe(f'scriptline-{self.listnr}-roles', 'script-update-roles', self.update_roles)
+        # sig.subscribe(f'scriptline-{self.listnr}-roles-sw', 'role-voice-switch', self.voice_switch)
+        sig.subscribe(f'scriptline-{self.listnr}-i','script-event-bus',self._dis_msg)
+        sig.subscribe(f'scriptline-{self.listnr}','srciptline-event-bus',self._dis_sco)
 
     def _on_save_button(self):
         scl = self.collect_to_Scripline()
@@ -100,29 +120,28 @@ class ScriptLineTk(ttk.Frame):
     def switch_scriptline_voice(self,event):
         new_voice = self.voice.get()
         sig.emit('script-inner-voice-switch',clonename=new_voice)
-        self._on_combosel(event)
+        # self._on_combosel(event)
 
     def update_roles(self,roles:ScriptUpdaterObject):
         olidx = self.role.current()
         self.role.configure(values=roles.data)
         self.role.current(olidx)
 
-    def update_tempers(self,tmprs:ScriptUpdaterObject):
-        if tmprs.voice == self.voice.get():
+    def update_tempers(self,msg:ScriptUpdaterObject):
+        if msg.voice == self.voice.get():
             ol_tempr = self.temper.get()
-            print(ol_tempr)
             ol_id = 0
-            if  ol_tempr in tmprs.data:
-                ol_id = tmprs.data.index(ol_tempr)
-            self.temper.configure(values=tmprs.data)
+            if  ol_tempr in msg.data:
+                ol_id = msg.data.index(ol_tempr)
+            self.temper.configure(values=msg.data)
             self.temper.current(ol_id)
 
-    def update_voices(self, voices:ScriptUpdaterObject):
+    def update_voices(self, msg:ScriptUpdaterObject):
             ol_v = self.voice.get()
             ol_id = 0
-            if ol_v in voices.data:
-                ol_id = voices.data.index(ol_v)
-            self.voice.configure(values=voices.data)
+            if ol_v in msg.data:
+                ol_id = msg.data.index(ol_v)
+            self.voice.configure(values=msg.data)
             self.voice.current(ol_id)
 
     def voice_switch(self,sco:ScriptUpdaterObject):
@@ -137,7 +156,6 @@ class ScriptLineTk(ttk.Frame):
             self.role['text'] = sco.data[0]
 
     def _on_combosel(self,event):
-        print("COMBOSEL::: ",self._listnr)
         msg = SignalBusMsg(event_name='line-role-switch',data=[self.role.get(),self._listnr])
         self._old_role = self.role.get()
         sig.emit('script-event-bus',msg=msg)
@@ -152,17 +170,15 @@ class ScriptLineTk(ttk.Frame):
             self.temper.current(0)
 
     def _on_destroy(self,event):
-        sig.unsubscribe(f'scriptline-{self.listnr}-tempers')
-        sig.unsubscribe(f'scriptline-{self.listnr}-voices')
-        sig.unsubscribe(f'scriptline-{self.listnr}-roles')
-        sig.unsubscribe(f'scriptline-{self.listnr}-roles-sw')
-        sig.unsubscribe(f'scriptline-{self.listnr}-roles-i')
+        sig.unsubscribe(f'scriptline-{self.listnr}-i')
+        sig.unsubscribe(f'scriptline-{self.listnr}')
         self.destroy()
 
 
 class RoleLineTk(ttk.Frame):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
+        self.listnr = None
         self.config(borderwidth=2, relief="raised",padding=5)
 
         ##### ROW
@@ -210,14 +226,15 @@ class RoleLineTk(ttk.Frame):
         new_name = AskString(self,f'Rename {old_name}' ).show()
         if new_name:
             if new_name != old_name:
-                sco = ScriptUpdaterObject(data=[new_name],char=old_name)
+                sco = ScriptUpdaterObject(event_name='role_rename',data=[new_name],char=old_name)
                 self.role['text'] = new_name
-                sig.emit('role-rename',sco=sco )
+                sig.emit('roleline-event-bus',msg=sco )
 
 
     def voice_switch(self,event):
-        sco = ScriptUpdaterObject(data=[self.voices.current()],char=self.role['text'])
-        sig.emit('role-voice-switch',sco=sco)
+
+        sco = ScriptUpdaterObject(event_name="switch_role_voice",data=[self.voices.current()],char=self.role['text'])
+        sig.emit('scriptline-event-bus',msg=sco)
 
 class ClosableTabsNotebook(ttk.Notebook):
     """

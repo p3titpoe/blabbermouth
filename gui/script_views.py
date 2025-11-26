@@ -34,7 +34,7 @@ class ScriptView(ttk.Frame):
         subscribe('ScriptView', 'system-event-bus', self._dispatch)
 
     def _dispatch(self,msg:SignalBusMsg):
-        print("DISPATCH ", msg)
+        print("SCRIPTVIEW DIS ", msg)
 
         skel = {'line_add': self.line_add,
                 'line_delete': self.line_delete,
@@ -190,20 +190,22 @@ class ScriptView(ttk.Frame):
         print(data)
 
     def line_role_switch(self,data:list):
-        print(data)
+        # print("DARA",data)
+        # print(self._ts.chars.chars)
         listnr = data[1]
         new_role_voice = self._ts.chars.chars[data[0]]
-        print(new_role_voice)
+        print("ROLE::",new_role_voice)
         newe_voice_id = models.Clones.clones_list.index(new_role_voice)
         tmprs = models.Clones.temper_by_name(new_role_voice)
         msg = SignalBusMsg(event_name='internal-role-switch',data=[newe_voice_id,tmprs,listnr])
-        print(msg)
         emit('script-event-bus',msg=msg)
         # emit('script-update-voices',voices=ScriptUpdaterObject(data=))
 
     def new_temper_list(self,clonename:str):
-        sco = ScriptUpdaterObject(data=models.Clones.temper_by_name(clonename),voice=clonename)
-        emit('script-update-tempers',tmprs=sco)
+        sco = ScriptUpdaterObject(data=models.Clones.temper_by_name(clonename),
+                                  event_name="update_tempers",
+                                  voice=clonename)
+        emit('srciptline-event-bus',msg=sco)
 
     def render(self,event):
         w:ScriptLineTk = event.widget.grid_info()['in']

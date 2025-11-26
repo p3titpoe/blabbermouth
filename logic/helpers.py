@@ -99,6 +99,7 @@ class RenderSignalObject:
 @dataclass
 class ScriptUpdaterObject:
     data:list
+    event_name:str
     char:str = None
     voice:str = None
     mode:str = None
