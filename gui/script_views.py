@@ -47,7 +47,6 @@ class ScriptView(ttk.Frame):
                 'line-role-switch':self.line_role_switch}
         if msg.event_name in skel:
             skel[msg.event_name](data=msg.data)
-        # print(obj,func)
 
     def contxt_menu(self,event):
         www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
@@ -114,13 +113,11 @@ class ScriptView(ttk.Frame):
 
         # get + set the selected temper id
         tmprs = models.Clones.temper_by_name(sc_voices[vx_idx])
-        # print(tmprs, sc.chars[item.char])
         item_gui.temper.configure(values=tmprs)
         t_idx = 0
         if item.temper in tmprs:
             t_idx = tmprs.index(item.temper)
         item_gui.temper.current(t_idx)
-        # print(item_gui.listnr)
         item_gui.grid(column=0, row=k, pady=5, padx=5, sticky='nswe')
         # item_gui.btn_rndr.configure(command=self.render)
         item_gui._old_role = item_gui.role.get()
@@ -128,7 +125,6 @@ class ScriptView(ttk.Frame):
         self.script.rowconfigure(k - 1, weight=1)
 
     def line_delete(self,data:list):
-        # print(data)
         lines = {w._listnr:w for w in self.script.winfo_children()}
         if isinstance(data[0],str):
             nr:str = data[0][-1]
@@ -172,7 +168,6 @@ class ScriptView(ttk.Frame):
         self.make_listing()
 
     def script_switch(self,data:list):
-        # print("SWIZCH ",data)
         self._ts.switch_script(data[0])
         self.script_clear(data)
         self.script_reload(data)
@@ -184,22 +179,17 @@ class ScriptView(ttk.Frame):
         Config.inner_settings.by_name('script_history').value = data
         Config.inner_settings.save_settings()
         emit('menu-event-bus',msg=SignalBusMsg(event_name="recent_files_refresh",data=[]))
-        # print("SWIZCH B ",self._ts.chars)
 
     def role_add(self,data:list):
         print(data)
 
     def line_role_switch(self,data:list):
-        # print("DARA",data)
-        # print(self._ts.chars.chars)
         listnr = data[1]
         new_role_voice = self._ts.chars.chars[data[0]]
-        print("ROLE::",new_role_voice)
         newe_voice_id = models.Clones.clones_list.index(new_role_voice)
         tmprs = models.Clones.temper_by_name(new_role_voice)
         msg = SignalBusMsg(event_name='internal-role-switch',data=[newe_voice_id,tmprs,listnr])
         emit('script-event-bus',msg=msg)
-        # emit('script-update-voices',voices=ScriptUpdaterObject(data=))
 
     def new_temper_list(self,clonename:str):
         sco = ScriptUpdaterObject(data=models.Clones.temper_by_name(clonename),

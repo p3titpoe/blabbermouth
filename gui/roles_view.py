@@ -59,8 +59,11 @@ class RoleControl(ttk.Frame):
         vx = event.widget.get()
         vxid = event.widget.current()
         sco = ScriptUpdaterObject(event_name="switch_role_voice",data=[vxid],char=role)
+        msg = ScriptUpdaterObject(event_name="update_tempers",data=models.Clones.temper_by_name(vx),voice=vx)
         self.roleslist.update(role,vx)
+        print(msg)
         emit('srciptline-event-bus',msg=sco)
+        emit('srciptline-event-bus',msg=msg)
 
     def reload_controls(self,sc:models.TransformedScriptModel):
         for w in self.rolectrl.winfo_children():

@@ -19,7 +19,7 @@ def place_window(w, parent=None):
             # Avoid the native menu bar which sits on top of everything.
             y = max(y, 22)
     else:
-        print("ELSE",minwidth,"--",minheight,"--",maxwidth,"--",maxheight,"--",w.winfo_screenwidth(),"--",w.winfo_screenheight())
+        # print("ELSE",minwidth,"--",minheight,"--",maxwidth,"--",maxheight,"--",w.winfo_screenwidth(),"--",w.winfo_screenheight())
         x = (w.winfo_screenwidth() - minwidth) // 2
         y = (w.winfo_screenheight() - minheight) // 6
 

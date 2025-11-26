@@ -27,10 +27,10 @@ class VoiceTemperModel(SqlBase):
         b = 0
         if self.sid is None:
             fds = {k:v for k,v in self._keypairs().items() if k not in ['sid','_table']}
-            print("FDS ** ::",fds)
+            # print("FDS ** ::",fds)
             out = self._create(fds)
             b=out
-            print("SAVE ::: ",out)
+            # print("SAVE ::: ",out)
             # self.reload(out)
 
         else:
@@ -42,7 +42,7 @@ class VoiceTemperModel(SqlBase):
         return b
 
     def remove(self):
-        print("VT:::REMOVE::",self.sid)
+        # print("VT:::REMOVE::",self.sid)
         self._del(self.sid,'sid')
 
 @dataclass
@@ -137,7 +137,7 @@ class VoiceCloneModel(SqlBase):
             self._create(fds)
         else:
             fds = {k:v for k,v in self._keypairs().items() if k not in ['_table','_tempers']}
-            print("VC :: ",fds)
+            # print("VC :: ",fds)
             self._save(kvals=fds,checkcol='sid')
 
         for vb in self._tempers.tmprs:
@@ -295,7 +295,6 @@ class BaseScriptTreeModel:
         func(old_pos,new_pos)
 
     def speech_by_char(self,charname:str)->list:
-        # print(self._reg)
         return [v for k,v in self._reg.items() if v.char == charname]
 
     def export(self)->str:
@@ -314,7 +313,6 @@ class BaseScriptTreeModel:
 def make_clones()->dict:
     qry = QueryObject(table='voice_clone')
     out = fetch_data(qry, True)
-    # print(out)
     dd = {}
     for c in out:
         vc = VoiceCloneModel()
@@ -363,17 +361,15 @@ class TransformedScriptModel(SqlBase):
         return self._chars
 
     def switch_script(self,sid:int):
-        print("MODEL_SWITCH",sid)
+        # print("MODEL_SWITCH",sid)
         self.sid = sid
         self.reload(self.sid)
 
     def from_db(self,keyvals:dict):
         for key,val in keyvals.items():
             if key == 'chars':
-                # print("CHARVAL :::: ",val)
                 self._chars.from_db(val)
             elif key == 'script':
-                # print("SCRIPTVAL :::: ", val)
                 jst:list = loads(val)
                 self._script.clear_registry()
                 for v in jst:
@@ -382,7 +378,6 @@ class TransformedScriptModel(SqlBase):
                     self._script.add(line)
             else:
                 if hasattr(self,key):
-                    # print(key)
                     setattr(self,key,val)
 
     def from_txt(self,script:dict):
@@ -401,12 +396,10 @@ class TransformedScriptModel(SqlBase):
         fds['label'] = label
         out = False
         if self.sid is None:
-            # print("FDS ** ::",fds)
             self._create(fds,['chars','script'])
             out = True
         else:
             fds['sid'] = self.sid
-            # print("FDS __ ::",fds)
             self._save(kvals=fds,checkcol='sid')
             out = True
         return out
@@ -421,7 +414,6 @@ class TransformedScriptModel(SqlBase):
             if l.temper not in speech_by_tmprs:
                 speech_by_tmprs[l.temper] = []
             speech_by_tmprs[l.temper].append(l.speech)
-        print(speech_by_tmprs)
 
 def get_script_list()->dict:
     qry = QueryObject(table='transformed',columns=["sid,label"])
