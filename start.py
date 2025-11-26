@@ -1,6 +1,6 @@
 from logic import signaling as sig
 from logic.helpers import ScriptUpdaterObject, SignalBusMsg
-from logic.db_models import QueryObject,TransformedScriptModel,Clones,ScriptLineModel
+# from logic.db_models import QueryObject,TransformedScriptModel,Clones,ScriptLineModel
 
 sig.new_signal('script-event-bus',{'msg':SignalBusMsg},"Msg bus for menu interactions")
 sig.new_signal('srciptline-event-bus',{'msg':ScriptUpdaterObject},"Msg bus for system / root level interactions")
@@ -17,27 +17,9 @@ from tkinter import ttk
 
 from gui.config_view import Config,ConfigView
 from logic.helpers import icon_set,ImgCache,main_dir
-from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_style,RoundedCanvas,Notification
+from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_style
 from gui import place_window
 from logic.datab.sqlite_adapt import fetch_data
-
-def test_script_db():
-    qry = QueryObject(table='transformed',
-                  search_column=['sid'],
-                  search_column_value=[str(5)]
-                  )
-    out = fetch_data(qry, to_dict=True)
-    ts = TransformedScriptModel()
-    ts.from_db(out[0])
-    return ts
-sc = test_script_db()
-
-# for s in Config.sections_list:
-#     print(Config.sections[s])
-
-
-
-
 
 
 root = tk.Tk()
@@ -100,4 +82,5 @@ place_window(root)
 def print_subscribers():
     for k,v in sig.subscribers.parent._lnks.items():
         print(k," --> ",v)
+# print_subscribers()
 root.mainloop()

@@ -88,7 +88,7 @@ class CloneTempers(ttk.Frame):
                 vc: models.VoiceCloneModel = self._parent.active_voice
                 sco = ScriptUpdaterObject(event_name='update_tempers',data=self._tmprs.tempers, voice=vc.name)
                 print("DEL TEMP :: ", sco)
-                emit('scriptline-event-bus', msg=sco)
+                emit('srciptline-event-bus', msg=sco)
                 self.make_table()
             else:
                 showinfo('Error', 'Default can not removed!')
@@ -109,16 +109,14 @@ class CloneTempers(ttk.Frame):
             t.reload(res)
             vc: models.VoiceCloneModel = self._parent.active_voice
             sco = ScriptUpdaterObject(event_name='update_tempers',data=self._tmprs.tempers, voice=vc.name)
-            emit('scriptline-event-bus', tmprs=sco)
-            print("SAVW TEMP :: ", sco)
-
+            emit('srciptline-event-bus', msg=sco)
             showinfo('Success', f'Temper {t.label} has been saved')
 
     def test_temper(self, line: int):
         pass
 
     def add_temper(self):
-        mb = AskString(self, "Unique Temper name")
+        mb = AskString(self, "Unique Temper name").show()
         if mb:
             if mb not in self._tmprs.tempers:
                 self.add_temper_con(mb)
@@ -256,7 +254,7 @@ class CloneView(ttk.Frame):
         self.charname.insert(tk.END, vc.name)
         self.descr.insert(tk.END, vc.descr)
         self.lang.insert(tk.END, vc.lang)
-        print("CLONVIEW::filepath",vc.file_path)
+        # print("CLONVIEW::filepath",vc.file_path)
         self.path_line_lbl.insert(tk.END, vc.file_path)
         self.path_line_lbl.configure(state='readonly')
         # self.tmprs = CloneTempers(self)
@@ -325,7 +323,7 @@ class CloneView(ttk.Frame):
                     self.path_line_lbl.configure(state="readonly")
                 if self._new:
                     sco = ScriptUpdaterObject(event_name='update_voices',data=self.clones.clones_list, char=self.charname.get())
-                    emit('scriptline-event-bus', msg=sco)
+                    emit('srciptline-event-bus', msg=sco)
 
         for k, v in trans.items():
             setattr(vc, k, v)
@@ -343,5 +341,5 @@ class CloneView(ttk.Frame):
             self.chooser.current(sel_pos)
             self.voice_sel(self.chooser)
             sco = ScriptUpdaterObject(event_name='update_voices',data=self.clones.clones_list, char=sel)
-            emit('script-update-voices',msg=sco)
+            emit('srciptline-event-bus',msg=sco)
             showinfo("Info",f"{sel} deleted")
