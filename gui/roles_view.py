@@ -31,10 +31,10 @@ class RoleControl(ttk.Frame):
         cm.post(event.x_root, event.y_root)
 
     def rename_role(self,msg:ScriptUpdaterObject):
-        if msg.event_name == 'rename_role':
+        if msg.event_name == 'role_rename':
             new_reg = {k if k != msg.char else msg.data[0] : v for k,v in self.roleslist.chars.items() }
             self.roleslist._reg = new_reg
-            ssco = ScriptUpdaterObject(event_name='update_roles',data=self.roleslist.roles,char=sco.char)
+            ssco = ScriptUpdaterObject(event_name='update_roles',data=self.roleslist.roles,char=msg.char)
             emit('srciptline-event-bus',msg=ssco)
 
     def make_controls(self,sc:models.TransformedScriptModel):

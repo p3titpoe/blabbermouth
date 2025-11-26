@@ -86,7 +86,7 @@ class CloneTempers(ttk.Frame):
             if vt != 'normal':
                 self._tmprs.remove(vt)
                 vc: models.VoiceCloneModel = self._parent.active_voice
-                sco = ScriptUpdaterObject(event_name='uodate_tempers',data=self._tmprs.tempers, voice=vc.name)
+                sco = ScriptUpdaterObject(event_name='update_tempers',data=self._tmprs.tempers, voice=vc.name)
                 print("DEL TEMP :: ", sco)
                 emit('scriptline-event-bus', msg=sco)
                 self.make_table()
