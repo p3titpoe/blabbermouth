@@ -24,7 +24,6 @@ class RoleControl(ttk.Frame):
         subscribe(f'rolectrl-roles', 'roleline-event-bus', self.rename_role)
 
     def contxt_menu(self,event):
-        # print(event)
         www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
         print(www.winfo_name())
         cm =ConetxtMenu(self,www.winfo_name())
@@ -54,14 +53,13 @@ class RoleControl(ttk.Frame):
             cnt += 1
 
     def cmb_update(self,event):
-        print(f"ROLELINE-{event.widget.master.listnr} ")
+        # print(f"ROLELINE-{event.widget.master.listnr} ")
         role = event.widget.master.role['text']
         vx = event.widget.get()
         vxid = event.widget.current()
         sco = ScriptUpdaterObject(event_name="switch_role_voice",data=[vxid],char=role)
         msg = ScriptUpdaterObject(event_name="update_tempers",data=models.Clones.temper_by_name(vx),voice=vx)
         self.roleslist.update(role,vx)
-        print(msg)
         emit('srciptline-event-bus',msg=sco)
         emit('srciptline-event-bus',msg=msg)
 

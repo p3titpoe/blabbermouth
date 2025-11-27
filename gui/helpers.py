@@ -97,10 +97,6 @@ class ScriptLineTk(ttk.Frame):
 
 
     def _make_subs(self):
-        # sig.subscribe(f'scriptline-{self.listnr}-tempers', 'script-update-tempers', self.update_tempers)
-        # sig.subscribe(f'scriptline-{self.listnr}-voices', 'script-update-voices', self.update_voices)
-        # sig.subscribe(f'scriptline-{self.listnr}-roles', 'script-update-roles', self.update_roles)
-        # sig.subscribe(f'scriptline-{self.listnr}-roles-sw', 'role-voice-switch', self.voice_switch)
         sig.subscribe(f'scriptline-{self.listnr}-i','script-event-bus',self._dis_msg)
         sig.subscribe(f'scriptline-{self.listnr}','srciptline-event-bus',self._dis_sco)
 

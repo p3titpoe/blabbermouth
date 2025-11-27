@@ -4,7 +4,7 @@ from tkinter.simpledialog import askinteger,askstring
 from tkinter.filedialog import askopenfilename
 from logic.signaling import subscribe,emit,subscribers
 from logic.txt_extract import read_file,reconstruct_script
-from logic.helpers import SignalBusMsg,ImgCache
+from logic.helpers import SignalBusMsg, ImgCache, ImageCache
 from logic.db_models import get_script_list,TransformedScriptModel
 from logic.config import Config, ConfigSection
 from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog
@@ -20,7 +20,7 @@ class RecentFiles(tk.Menu):
     def _make_history(self):
         order = Config.inner_settings.by_name('script_history').value
         scripts = get_script_list()
-        print(order)
+        # print(order)
         for b in order:
             if b in scripts.keys():
                 sc = scripts[b]
@@ -41,18 +41,18 @@ class FileMenu(tk.Menu):
         self.add_command(label='Open Script', image=ImgCache.get_image('script_load'),compound='left',command=self.open_script)
         self.add_cascade(label='Recent...', image=ImgCache.get_image('recent'),compound='left',menu=RecentFiles(self))
         self.add_separator()
-        self.add_command(label='New Script from text',command=self.new_from_txt)
-        self.add_command(label='New Script Project',command=self.new_empty)
+        self.add_command(label='New Script from text',image=ImgCache.get_image('script_export'),compound='left',command=self.new_from_txt)
+        self.add_command(label='New Script Project',image=ImgCache.get_image('script_duplicate'),compound='left',command=self.new_empty)
         self.add_separator()
         self.add_command(label='Save Script', image=ImgCache.get_image('save'),compound='left',command=self.save_script)
-        self.add_command(label='Duplicate Script' , image=ImgCache.get_image('script_duplicate'),compound='left', command=self.new_from_txt)
+        # self.add_command(label='Duplicate Script' , image=ImgCache.get_image('script_duplicate'),compound='left', command=self.new_from_txt)
         self.add_separator()
         self.add_command(label='Export to text',command=self.export_text,image=ImgCache.get_image('script_export_to_txt'),compound='left')
         self.add_command(label='Export to ..',command=self.export_mod,image=ImgCache.get_image('script_export'),compound='left')
         self.add_separator()
 
-        self.add_command(label='Settings',command=self.show_settings)
-        self.add_command(label='Exit',command=master.master.destroy)
+        self.add_command(label='Settings',image=ImgCache.get_image('settings'),compound='left',command=self.show_settings)
+        self.add_command(label='Exit',image=ImgCache.get_image('exit'),compound='left',command=master.master.destroy)
 
     def new_from_txt(self):
         fdlg = askopenfilename(initialdir='~/Desktop',filetypes=[('TXT','*.txt'),('All','*.*')])
