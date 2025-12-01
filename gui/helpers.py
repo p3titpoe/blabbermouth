@@ -106,10 +106,7 @@ class ScriptLineTk(ttk.Frame):
         sig.emit('script-event-bus',msg = SignalBusMsg(event_name='script_save',data=[True]))
 
     def _on_render_line(self):
-        rndr = RenderSignalObject()
-        data = self.collect_to_Scripline()
-        rndr.from_SLModel(data)
-        rndr.voice = self.voice.get()
+        rndr = self.collect_to_Renderobject()
         sig.emit('render-bus',msg=SignalBusMsg(event_name='single',data=[rndr]))
 
     def collect_to_Scripline(self) -> ScriptLineModel:
@@ -119,6 +116,13 @@ class ScriptLineTk(ttk.Frame):
         scl.temper = self.temper.get()
         scl.speech = self.speech.get("1.0", "end-1c")
         return scl
+
+    def collect_to_Renderobject(self)->RenderSignalObject:
+        rndr = RenderSignalObject()
+        data = self.collect_to_Scripline()
+        rndr.from_SLModel(data)
+        rndr.voice = self.voice.get()
+        return rndr
 
     def switch_scriptline_voice(self,event):
         new_voice = self.voice.get()

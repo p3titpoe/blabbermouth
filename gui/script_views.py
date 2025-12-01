@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter.messagebox import askyesno,showinfo
+from .dialogs import AskList
 from .main_menu import ConetxtMenu
 from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
 from logic import db_models as models
@@ -38,13 +39,16 @@ class ScriptView(ttk.Frame):
 
         skel = {'line_add': self.line_add,
                 'line_delete': self.line_delete,
+                'line-role-switch': self.line_role_switch,
                 'script_save':self.script_save,
                 'script_export':self.script_export,
                 'script_clear':self.script_clear,
                 'script_reload':self.script_reload,
+                'script_render': self.render,
                 'script_switch':self.script_switch,
                 'role_add':self.role_add,
-                'line-role-switch':self.line_role_switch}
+                'role_render': self.role_render
+                }
         if msg.event_name in skel:
             skel[msg.event_name](data=msg.data)
 
@@ -197,9 +201,22 @@ class ScriptView(ttk.Frame):
                                   voice=clonename)
         emit('srciptline-event-bus',msg=sco)
 
-    def render(self,event):
-        w:ScriptLineTk = event.widget.grid_info()['in']
-        print(w)
+    def render(self,data:list):
+        rlist = []
+        for w in self.script.winfo_children():
+            rndr = w.collect_to_Renderobject()
+            rlist.append(rndr)
+        emit('render-bus',msg=SignalBusMsg(event_name='list',data=[rlist]))
+
+    def role_render(self,data:list):
+        msg = AskList(self,msg="Chose Role:",opts=self._ts.chars.roles)
+        if msg.result != None:
+            rlist = []
+            for w in self.script.winfo_children():
+                if w.role.get() == msg.result:
+                    rlist.append(w.collect_to_Renderobject())
+            emit('render-bus',msg=SignalBusMsg(event_name='list',data=[rlist]))
+
 
     def update_line(self,nmbr:int):
         pass

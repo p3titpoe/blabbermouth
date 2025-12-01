@@ -18,7 +18,7 @@ class BaseTTKDialog(tk.Toplevel):
       https://rodstephensbooks.com/custom_dialog.html
     """
 
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, buttons:str='OkCancel' , **kwargs):
         super().__init__(master, **kwargs)
         self.result = None
         self._init_growth = False
@@ -32,10 +32,18 @@ class BaseTTKDialog(tk.Toplevel):
         self.dlg_body.grid(column=0, row=0, sticky='news')
         self.dlg_footer.grid(column=0, row=1, sticky='news')
 
-        self.btn_ok = ttk.Button(self.dlg_footer, text="OK", width=20, command=self._on_ok)
-        self.btn_cancel = ttk.Button(self.dlg_footer, text="Cancel", width=20, command=self._on_cancel)
-        self.btn_ok.grid(column=0, row=0, sticky='news', pady=8, padx=(8, 2))
-        self.btn_cancel.grid(column=1, row=0, sticky='news', pady=8, padx=(2, 8))
+        if buttons == 'OkCancel':
+            self.btn_ok = ttk.Button(self.dlg_footer, text="OK", width=20, command=self._on_ok)
+            self.btn_cancel = ttk.Button(self.dlg_footer, text="Cancel", width=20, command=self._on_cancel)
+            self.btn_ok.grid(column=0, row=0, sticky='news', pady=8, padx=(8, 2))
+            self.btn_cancel.grid(column=1, row=0, sticky='news', pady=8, padx=(2, 8))
+
+        elif buttons == 'YesNo':
+            self.btn_ok = ttk.Button(self.dlg_footer, text="Yes", width=20, command=self._on_ok)
+            self.btn_deny = ttk.Button(self.dlg_footer, text="No", width=20, command=self._on_cancel)
+            self.btn_ok.grid(column=0, row=0, sticky='news', pady=8, padx=(8, 2))
+            self.btn_cancel.grid(column=1, row=0, sticky='news', pady=8, padx=(2, 8))
+
         self.dlg_footer.columnconfigure(0, weight=1)
         self.dlg_footer.columnconfigure(1, weight=1)
         self.dlg_footer.rowconfigure(0, weight=1, minsize=15)
@@ -256,6 +264,35 @@ class AskString(BaseTTKDialog):
             self.result = self.askentry.get()
             out = True
 
+        return out
+
+class AskList(BaseTTKDialog):
+    def __init__(self, master,msg:str,opts:list ,**kwargs):
+        self.msg = msg
+        self._list_options = opts
+        super().__init__(master ,**kwargs)
+        self.geometry("300x120")
+        self.transient(master)
+        self.show()
+
+
+    def make_body(self, parent):
+        msg_lbl = ttk.Label(parent,text=self.msg)
+        msg_lbl.pack(fill='both',padx=5)
+        self.askentry = ttk.Combobox(parent,values=self._list_options,state='readonly')
+        self.askentry.current(0)
+        self.askentry.bind('<<ComboboxSelected>>',self._on_cb_sel)
+        self.askentry.pack(fill='x')
+        return self.askentry
+
+    def _on_cb_sel(self,event):
+        self._on_ok()
+
+    def validate(self):
+        out = False
+        if self.askentry.get() != "":
+            self.result = self.askentry.get()
+            out = True
         return out
 
 

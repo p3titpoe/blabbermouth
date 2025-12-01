@@ -5,7 +5,8 @@ from pathlib import Path
 
 def _dispatch(msg:SignalBusMsg):
     lib = {'single':render_single,
-           'list':render_list}
+           'list':render_list,
+           'test':render_test}
 
     if msg.event_name in lib:
         func = lib[msg.event_name]
@@ -26,9 +27,13 @@ def render_single(line:RenderSignalObject)->bool:
     return out
 
 def render_list(data:list[RenderSignalObject])->bool:
+    out = False
+    for rl in data:
+        out = render_single(rl)
+    return out
 
-    return True
-
+def render_test():
+    pass
 # def render_role(data:list[ScriptLineModel])->bool:
 #     return True
 

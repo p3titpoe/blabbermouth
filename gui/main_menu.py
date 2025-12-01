@@ -128,11 +128,10 @@ class RenderMenu(tk.Menu):
         self.add_command(label='Render Script', image=ImgCache.get_image('script'),compound='left',command= self._on_render_script)
 
     def _on_render_script(self):
-        pass
+        emit('script-event-bus',msg=SignalBusMsg(event_name='script_render',data=[]))
 
     def _on_render_role(self):
-        pass
-
+        emit('script-event-bus', msg=SignalBusMsg(event_name='role_render', data=[]))
 
 
 class ViewMenu(tk.Menu):

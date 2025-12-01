@@ -34,7 +34,7 @@ root = tk.Tk()
 root.tk.call('lappend', 'auto_path', f'{main_dir}/gui/tkthemes/awthemes-10.4.0/')
 root.tk.call('package', 'require', 'awdark')
 root.wm_attributes('-alpha', 1.0)
-root.wm_attributes("-topmost", True)
+# root.wm_attributes("-topmost", True)
 # root.wm_attributes("-transparent", True)
 
 root.title("VoiceGenerator")
