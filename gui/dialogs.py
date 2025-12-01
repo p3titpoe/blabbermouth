@@ -8,7 +8,7 @@ from logic.config import Config
 from logic.signaling import subscribe,emit,unsubscribe
 from logic.helpers import ImgCache,RenderSignalObject,SignalBusMsg
 from json import dumps
-
+from pathlib import Path
 
 
 
@@ -218,9 +218,6 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
         lbl_roles=ttk.Label(parent,text="Roles",image=ImgCache.get_image('roles'),compound='left')
         lbl_roles.grid(column=0, row=self._listnr,sticky='news',padx=5,pady=10)
         self._listnr += 1
-        # sep = ttk.Separator(parent,orient='horizontal')
-        # sep.grid(column=0,row=self._listnr,columnspan=2,sticky='news',padx=5)
-        # self._listnr += 1
         self._roles_fr = ttk.Frame(parent)
         self._roles_fr.grid(column=0,row=self._listnr,sticky='news',padx=5)
 
@@ -255,6 +252,7 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
     def validate(self):
         has_title = False
         has_one_valid_role = False
+        has_valid_dir = False
         out = False
 
         if self.name_e.get() != "":
@@ -271,9 +269,14 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
         if len(role_list) >0:
             has_one_valid_role = True
 
-        if has_title and has_one_valid_role:
+        chk_path = Path(self.workdir_entry.get())
+        if chk_path.exists():
+            has_valid_dir = True
+
+        if has_title and has_one_valid_role and has_valid_dir:
             out = True
             self.result = {'label':self.name_e.get(),
+                           'workdir':self.workdir_entry.get(),
                            'chars':dumps(role_list)}
         return out
 
