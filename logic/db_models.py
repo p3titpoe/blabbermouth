@@ -343,6 +343,7 @@ class TransformedScriptModel(SqlBase):
     """
     sid:int = None
     label:str = None
+    workdir:str = None
     autoload:bool = True
     _chars:BaseCharTreeModel = field(init=False,default_factory=BaseCharTreeModel)
     _script:BaseScriptTreeModel = field(init=False,default_factory=BaseScriptTreeModel)

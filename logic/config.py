@@ -145,6 +145,8 @@ class ConfigModel:
     def inner_settings(self)->ConfigSection:
         return self._sections['inner']
 
+    def by_name(self,name:str)->ConfigSection:
+        return self._sections[name]
 
     def __post_init__(self):
         cnt=0

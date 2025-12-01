@@ -1,10 +1,22 @@
 import shutil
 from pathlib import Path
-from .helpers import main_dir
+from .config import Config
+# from .helpers import main_dir
 
 # print("MAINDOR::",main_dir)
+main_dir = Config.inner_settings.by_name('voices_path').value
+PPATHS = {'voice_clones':f"{main_dir}voice_clones/"}
 
-PPATHS = {'voice_clones':f"{main_dir}/voice_clones/"}
+def make_skel(script_name:str):
+    cfg = Config.by_name('paths')
+    if cfg.by_name('create_project_folder').value is True:
+        rootpath = cfg.by_name('work_folder')
+        wrkd = Path(f"{rootpath}{script_name}")
+        if not wrkd.exists():
+            wrkd.mkdir()
+            for b in  ['audio','export']:
+                pp = Path(f"{rootpath}{b}")
+                pp.mkdir()
 
 def save_txt_file(path_to:str,text:str)->bool:
     out = False

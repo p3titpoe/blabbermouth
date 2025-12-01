@@ -1,7 +1,7 @@
 import tkinter as tk
-from tkinter.simpledialog import Dialog
 from tkinter import ttk
 from tkinter.messagebox import showerror
+from tkinter.filedialog import askdirectory
 from gui.logic import place_window
 from logic.db_models import get_script_list,Clones
 from logic.config import Config
@@ -188,22 +188,39 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
 
     def make_body(self,parent):
         self._listnr = 0
+        p_section = Config.by_name('paths')
+
+
 
         lbl_script=ttk.Label(parent,text="Script Label",image=ImgCache.get_image('script'),compound='left')
         lbl_script.grid(column=0, row=self._listnr,sticky='news',padx=5,pady=10)
         self._listnr += 1
+        self.name_e = ttk.Entry(parent,width=30)
+        self.name_e.grid(column=0,row=self._listnr,sticky='news',padx=5,pady=5)
+        self._listnr += 1
         sep = ttk.Separator(parent,orient='horizontal')
         sep.grid(column=0,row=self._listnr,sticky='news',padx=5)
         self._listnr += 1
-        self.name_e = ttk.Entry(parent,width=30)
-        self.name_e.grid(column=0,row=self._listnr,sticky='news',padx=5,pady=5)
+        lbl_workdir= ttk.Label(parent,image=ImgCache.get_image('paths'),text="Working Directory",compound='left')
+        lbl_workdir.grid(column=0, row=self._listnr,sticky='news',padx=5,pady=10)
+        self._listnr += 1
+        self.wkd = ttk.Frame(parent)
+        self.workdir_entry = ttk.Entry(self.wkd)
+        self.workdir_entry.insert(tk.END,p_section.by_name('work_folder').value)
+        self.workdir_entry.pack(side='left',fill='x', expand=True)
+        self.btn_dlg = ttk.Button(self.wkd,image=ImgCache.get_image('paths'),command= self.change_working_dir)
+        self.btn_dlg.pack(side='right')
+        self.wkd.grid(column=0, row=self._listnr,sticky='news',padx=5,pady=10)
+        self._listnr += 1
+        sep = ttk.Separator(parent, orient='horizontal')
+        sep.grid(column=0, row=self._listnr, sticky='news', padx=5)
         self._listnr += 1
         lbl_roles=ttk.Label(parent,text="Roles",image=ImgCache.get_image('roles'),compound='left')
         lbl_roles.grid(column=0, row=self._listnr,sticky='news',padx=5,pady=10)
         self._listnr += 1
-        sep = ttk.Separator(parent,orient='horizontal')
-        sep.grid(column=0,row=self._listnr,columnspan=2,sticky='news',padx=5)
-        self._listnr += 1
+        # sep = ttk.Separator(parent,orient='horizontal')
+        # sep.grid(column=0,row=self._listnr,columnspan=2,sticky='news',padx=5)
+        # self._listnr += 1
         self._roles_fr = ttk.Frame(parent)
         self._roles_fr.grid(column=0,row=self._listnr,sticky='news',padx=5)
 
@@ -226,6 +243,14 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
         if actual_h >= 130:
             # print(actual_h)
             self.grow(actual_h)
+
+    def change_working_dir(self):
+        p_section = Config.by_name('paths')
+        path = askdirectory(initialdir=p_section.by_name('work_folder').value)
+        if path:
+            self.workdir_entry.delete(0,tk.END)
+            self.workdir_entry.insert(tk.END, path)
+
 
     def validate(self):
         has_title = False

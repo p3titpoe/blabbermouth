@@ -15,7 +15,7 @@ sig.new_signal('menu-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root 
 
 import tkinter as tk
 from tkinter import ttk
-from logic import generator as gen
+# from logic import generator as gen
 from logic.db_models import Config
 from pathlib import Path
 
