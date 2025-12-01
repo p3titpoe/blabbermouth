@@ -5,7 +5,8 @@ from tkinter.messagebox import showerror
 from gui.logic import place_window
 from logic.db_models import get_script_list,Clones
 from logic.config import Config
-from logic.helpers import ImgCache
+from logic.signaling import subscribe,emit,unsubscribe
+from logic.helpers import ImgCache,RenderSignalObject,SignalBusMsg
 from json import dumps
 
 
@@ -74,7 +75,11 @@ class BaseTTKDialog(tk.Toplevel):
         self.update_idletasks()
         self._on_cancel()
 
+    def _pre_close_hook(self):
+        pass
+
     def _on_cancel(self):
+        self._pre_close_hook()
         self.destroy()
 
     def show(self) -> dict:
@@ -243,6 +248,40 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
                            'chars':dumps(role_list)}
         return out
 
+class RenderProgress(BaseTTKDialog):
+    def __init__(self, master,msg:str,rndr:SignalBusMsg ,**kwargs):
+        self.msg = msg
+        self._rndr = rndr
+        self._update_calls = 0
+        super().__init__(master, **kwargs)
+        self.geometry("300x120")
+        self.transient(master)
+        self.bar_increment = 100/len(self._rndr.data[0])
+        if len(self._rndr.msg_option) != 0 and 'role' in self._rndr.msg_option:
+            self.msg += f" ROLE: {self._rndr.msg_option['role']}"
+        subscribe('RenderDialog','dialog-update-bus',self.update_progress)
+        # self.show()
+
+
+    def make_body(self, parent):
+        self.msg_lbl = ttk.Label(parent,text=self.msg)
+        self.msg_lbl.pack(fill='both',padx=5)
+        self.prog = ttk.Progressbar(parent,orient='horizontal',mode='determinate',value=0)
+        self.prog.pack(fill='x')
+        # self.prog.start(25)
+        return self.prog
+
+    def _pre_close_hook(self):
+        unsubscribe('RenderDialog')
+
+    def update_progress(self,msg:SignalBusMsg):
+        self._update_calls += 1
+        self.prog.step(self.bar_increment)
+        if self._update_calls == len(self._rndr.data[0]):
+            self.msg_lbl['text'] = "Finished!"
+            self.prog['value'] = 100
+        # self.prog['value'] = self._update_calls * self.bar_incremen
+
 class AskString(BaseTTKDialog):
     def __init__(self, master,msg:str ,**kwargs):
         self.msg = msg
@@ -295,6 +334,22 @@ class AskList(BaseTTKDialog):
             out = True
         return out
 
+class ShowInfo(BaseTTKDialog):
+    def __init__(self, master,msg:str ,**kwargs):
+        self.msg = msg
+        super().__init__(master ,**kwargs)
+        self.show()
 
 
+    def make_body(self, parent):
+        msg_lbl = ttk.Label(parent,text=self.msg)
+        msg_lbl.pack(fill='both',padx=5)
+        return msg_lbl
 
+
+def mkDialog(msg:SignalBusMsg,root):
+    lib= {'ShowInfo':ShowInfo,}
+
+    if msg.event_name in lib:
+        dlg = lib[msg.event_name]
+        dlg(root,msg=msg.data[0])

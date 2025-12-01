@@ -6,3 +6,4 @@ from .helpers import ClosableTabsNotebook
 from .styles import init_style
 from .notifications import RoundedCanvas,Notification
 from .logic import place_window
+from .dialogs import mkDialog

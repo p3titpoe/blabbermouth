@@ -7,7 +7,7 @@ from logic.txt_extract import read_file,reconstruct_script
 from logic.helpers import SignalBusMsg, ImgCache, ImageCache
 from logic.db_models import get_script_list,TransformedScriptModel
 from logic.config import Config, ConfigSection
-from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog
+from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog,AskList
 from pathlib import Path
 
 class RecentFiles(tk.Menu):

@@ -127,12 +127,22 @@ class ScriptUpdaterObject:
 class SignalBusMsg:
     event_name:str = None
     data:list = None
+    _msg_option:dict = field(init=False,default_factory=dict)
 
     def __post_init__(self):
         if self.event_name is None:
             exit("ScriptBusMsg needs a function name")
         if self.data is None:
             self.data = []
+
+    @property
+    def msg_option(self)->dict:
+        return self._msg_option
+
+    @msg_option.setter
+    def msg_option(self, value:dict):
+        if isinstance(value,dict) and len(value) < 3:
+            self._msg_option = value
 
 
 

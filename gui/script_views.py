@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter.messagebox import askyesno,showinfo
-from .dialogs import AskList
+from .dialogs import AskList,RenderProgress
 from .main_menu import ConetxtMenu
 from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
 from logic import db_models as models
@@ -44,7 +44,7 @@ class ScriptView(ttk.Frame):
                 'script_export':self.script_export,
                 'script_clear':self.script_clear,
                 'script_reload':self.script_reload,
-                'script_render': self.render,
+                'script_render': self.script_render,
                 'script_switch':self.script_switch,
                 'role_add':self.role_add,
                 'role_render': self.role_render
@@ -125,7 +125,7 @@ class ScriptView(ttk.Frame):
         item_gui.grid(column=0, row=k, pady=5, padx=5, sticky='nswe')
         # item_gui.btn_rndr.configure(command=self.render)
         item_gui._old_role = item_gui.role.get()
-        item_gui.btn_rndr.bind('<Button-1>', self.render)
+        # item_gui.btn_rndr.bind('<Button-1>', self.render)
         self.script.rowconfigure(k - 1, weight=1)
 
     def line_delete(self,data:list):
@@ -201,21 +201,27 @@ class ScriptView(ttk.Frame):
                                   voice=clonename)
         emit('srciptline-event-bus',msg=sco)
 
-    def render(self,data:list):
+    def script_render(self,data:list):
         rlist = []
         for w in self.script.winfo_children():
             rndr = w.collect_to_Renderobject()
             rlist.append(rndr)
-        emit('render-bus',msg=SignalBusMsg(event_name='list',data=[rlist]))
+        rndr = RenderProgress(self,'Render',SignalBusMsg(event_name='list',data=[rlist]))
+
+        # emit('render-bus',msg=SignalBusMsg(event_name='list',data=[rlist]))
 
     def role_render(self,data:list):
         msg = AskList(self,msg="Chose Role:",opts=self._ts.chars.roles)
         if msg.result != None:
             rlist = []
             for w in self.script.winfo_children():
+                print(data)
                 if w.role.get() == msg.result:
                     rlist.append(w.collect_to_Renderobject())
-            emit('render-bus',msg=SignalBusMsg(event_name='list',data=[rlist]))
+            smsg = SignalBusMsg(event_name='list', data=[rlist])
+            smsg.msg_option = {'role':msg.result}
+            rndr = RenderProgress(self,'Render',smsg)
+            emit('render-bus',msg=smsg)
 
 
     def update_line(self,nmbr:int):
