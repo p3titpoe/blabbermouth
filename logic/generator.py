@@ -3,8 +3,8 @@ from logic.helpers import SignalBusMsg,RenderSignalObject
 from logic.db_models import Clones,ScriptLineModel,Config
 from pathlib import Path
 from threading import Thread
-from time import sleep
-from random import randrange
+from logic.backends import chatterbox as bkend
+
 
 def _dispatch(msg:SignalBusMsg):
     lib = {'single':render_single,
@@ -18,8 +18,7 @@ def _dispatch(msg:SignalBusMsg):
 subscribe('generator-funcs','render-bus',_dispatch)
 
 def prepare_object(obj:RenderSignalObject)->dict:
-    lib = {'role':"",
-           'seq':0,
+    lib = {'save_render':"",
            'voice_path':"",
            'temper_config':[],
            'speech':""}
@@ -27,41 +26,43 @@ def prepare_object(obj:RenderSignalObject)->dict:
     vc_path = Config.inner_settings.by_name('voices_path').value
     voice = Clones.by_name(obj.voice)
     vc_path=Path(f'{vc_path}{voice.file_path}')
+    save_path = "/home/petrit/Productions/Stories_from_the_pit/audio/"
+    save_file = f"{save_path}{obj.role}-{obj.linenr}.wav"
     lib['temper_config'] = voice.tempers.by_name(obj.temper).get_config()
     lib['voice_path'] =  str(vc_path)
-    lib['role'] = obj.role
+    lib['save_render'] = save_file
     lib['speech'] = obj.speech
 
     return lib
 
 def render_single(line:list[RenderSignalObject])->bool:
     params = prepare_object(line[0])
-    generate(**params)
+    generate(params)
 
 def render_list(data:list[list[RenderSignalObject]])->bool:
     out = False
     for rl in data[0]:
         # print(rl)
         params = prepare_object(rl)
-        generate_progress(**params)
+        generate_progress(rl.linenr,params)
 
 def render_test(data:RenderSignalObject):
     pass
 
 
-def generate(role:str,seq:int,voice_path:str,temper_config:list,speech:str):
-    t = Thread(target=dummy_generate,args=[role,seq,voice_path,temper_config,speech])
+def generate(params:dict):
+    t = Thread(target=dummy_generate,args=[params])
     t.start()
 
-def generate_progress(role:str,seq:int,voice_path:str,temper_config:list,speech:str):
-    t = Thread(target=dummy_generate_prog, args=[role, seq, voice_path, temper_config, speech])
+def generate_progress(seq:int,params:dict):
+    t = Thread(target=dummy_generate_prog,args=[seq,params])
     t.start()
 
-def dummy_generate_prog(role:str,seq:int,voice_path:str,temper_config:list,speech:str):
-    sleep(randrange(0,4))
+def dummy_generate_prog(seq:int,kwargs):
+    bkend.generate(**kwargs)
     emit('dialog-update-bus', msg = SignalBusMsg(event_name='update_progress',data=[seq]))
     # print(role," :: ",voice_path," :: ",temper_config," :: ",speech)
 
-def dummy_generate(role:str,seq:int,voice_path:str,temper_config:list,speech:str):
-    sleep(randrange(0,4))
+def dummy_generate(kwargs):
+    bkend.generate(**kwargs)
     emit('dialog-event-bus',msg=SignalBusMsg(event_name='ShowInfo',data=['Render finished']))

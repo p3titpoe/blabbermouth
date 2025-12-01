@@ -80,9 +80,7 @@ def open_dlg(msg:SignalBusMsg):
 sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
 sig.subscribe('diag-root','dialog-event-bus',open_dlg)
 place_window(root)
-# fr = Notification(root)
 def print_subscribers():
     for k,v in sig.subscribers.parent._lnks.items():
         print(k," --> ",v)
-# print_subscribers()
 root.mainloop()

@@ -109,6 +109,7 @@ class ScriptLineTk(ttk.Frame):
         rndr = self.collect_to_Renderobject()
         sig.emit('render-bus',msg=SignalBusMsg(event_name='single',data=[rndr]))
 
+
     def collect_to_Scripline(self) -> ScriptLineModel:
         scl = ScriptLineModel()
         scl.linenr = self._listnr

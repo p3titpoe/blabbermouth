@@ -45,6 +45,10 @@ class BaseTTKDialog(tk.Toplevel):
             self.btn_ok.grid(column=0, row=0, sticky='news', pady=8, padx=(8, 2))
             self.btn_cancel.grid(column=1, row=0, sticky='news', pady=8, padx=(2, 8))
 
+        elif buttons == 'Ok':
+            self.btn_ok = ttk.Button(self.dlg_footer, text="Ok", width=20, command=self._on_ok)
+            self.btn_ok.grid(column=0, row=0,columnspan=2, sticky='news', pady=8, padx=(8, 2))
+
         self.dlg_footer.columnconfigure(0, weight=1)
         self.dlg_footer.columnconfigure(1, weight=1)
         self.dlg_footer.rowconfigure(0, weight=1, minsize=15)
@@ -253,7 +257,7 @@ class RenderProgress(BaseTTKDialog):
         self.msg = msg
         self._rndr = rndr
         self._update_calls = 0
-        super().__init__(master, **kwargs)
+        super().__init__(master,buttons='Ok', **kwargs)
         self.geometry("300x120")
         self.transient(master)
         self.bar_increment = 100/len(self._rndr.data[0])
