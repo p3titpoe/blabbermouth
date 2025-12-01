@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 # from tkinter.simpledialog import askstring
 from gui.dialogs import AskString
-from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache,SignalBusMsg
+from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache,SignalBusMsg,RenderSignalObject
 from logic import signaling as sig
 from logic.db_models import ScriptLineModel
 
@@ -38,7 +38,7 @@ class ScriptLineTk(ttk.Frame):
         ##### ROW
         self.btns = ttk.Frame(self)
         # rndr_i = rndr_img.subsample(3,3)
-        self.btn_rndr = ttk.Button(self.btns,image=ImgCache.get_image('render'))
+        self.btn_rndr = ttk.Button(self.btns,image=ImgCache.get_image('render'), command=self._on_render_line)
         self.btn_save = ttk.Button(self.btns,image=ImgCache.get_image('save'),command=self._on_save_button)
         self.btn_delete = ttk.Button(self.btns,image=ImgCache.get_image('line_delete'),command=lambda : sig.emit('script-event-bus',msg = SignalBusMsg('line_delete',[self._listnr])))
         self.btn_rndr.grid(column=0, row=0, sticky='e')
@@ -104,6 +104,13 @@ class ScriptLineTk(ttk.Frame):
         scl = self.collect_to_Scripline()
         self.master.master.master._ts.script.update(self._listnr,scl)
         sig.emit('script-event-bus',msg = SignalBusMsg(event_name='script_save',data=[True]))
+
+    def _on_render_line(self):
+        rndr = RenderSignalObject()
+        data = self.collect_to_Scripline()
+        rndr.from_SLModel(data)
+        rndr.voice = self.voice.get()
+        sig.emit('render-bus',msg=SignalBusMsg(event_name='single',data=[rndr]))
 
     def collect_to_Scripline(self) -> ScriptLineModel:
         scl = ScriptLineModel()

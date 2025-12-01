@@ -20,6 +20,8 @@ class VoiceTemperModel(SqlBase):
     def __post_init__(self):
         self._table = "voice_temper"
 
+    def get_config(self)->list:
+        return [self.cfg,self.exa,self.tmp]
     def refresh(self):
         self.reload(self.sid)
 

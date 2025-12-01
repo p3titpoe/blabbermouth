@@ -91,9 +91,24 @@ ImgCache = ImageCache()
 
 @dataclass
 class RenderSignalObject:
-    func:str = ""
-    charname:str = ""
-    settings:dict = field(init=False,default_factory=dict)
+    linenr:int = 0
+    role:str = ""
+    voice:str = ""
+    file_path:str =""
+    temper:str= ""
+    temper_cfg:dict = field(init=False,default_factory=dict)
+    speech:str= ""
+
+
+    def from_SLModel(self,scl:object):
+        kys = [k  for k in self.__dict__ if k[0] != "_" ]
+        for k in kys:
+            attr = k
+            if k == 'role':
+                attr = 'char'
+            if hasattr(scl,attr):
+                val = getattr(scl,attr)
+                setattr(self,k,val)
 
 
 @dataclass

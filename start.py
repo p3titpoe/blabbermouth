@@ -14,6 +14,9 @@ sig.new_signal('menu-event-bus',{'msg':SignalBusMsg},"Msg bus for system / root 
 
 import tkinter as tk
 from tkinter import ttk
+from logic import generator as gen
+from logic.db_models import Config
+from pathlib import Path
 
 from gui.config_view import Config,ConfigView
 from logic.helpers import icon_set,ImgCache,main_dir
@@ -21,6 +24,11 @@ from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_styl
 from gui import place_window
 from logic.datab.sqlite_adapt import fetch_data
 
+path = Path(__file__)
+vc_path = f"{path.parent}/voice_clones/"
+if Config.inner_settings.by_name('voices_path').value != vc_path:
+    Config.inner_settings.by_name('voices_path').value = vc_path
+    Config.inner_settings.save_settings()
 
 root = tk.Tk()
 root.tk.call('lappend', 'auto_path', f'{main_dir}/gui/tkthemes/awthemes-10.4.0/')
@@ -34,16 +42,6 @@ root.geometry('1920x1080')
 root.config(menu=MainMenuBar(root))
 ImgCache.rt_tabs()
 s = init_style()
-# c_wx, c_hy = [350,200]
-# canvas = RoundedCanvas(root, width=c_wx, height=c_hy)
-# canvas.create_rounded_box(0,0,c_wx,c_hy,40,'#33393b')
-# canvas.pack()
-#
-# ff:ConfigView = ConfigView(root)
-# ff.pack(expand=True,fill='both')
-
-print(int(False))
-
 
 main_views = ClosableTabsNotebook(root,width=1920)
 main_views.pack(expand=True, fill="both")

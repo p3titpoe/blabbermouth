@@ -19,7 +19,7 @@ model = ChatterboxTTS.from_pretrained(device="cpu")
 #                          audio_prompt_path="/home/petrit/Code/voice_generator/voice_clones/bad_guy_1.wav",
 #                          # audio_prompt_path="/mnt/data/Coding/Chatterbox/voice_clones/pitched_testshort.wav",
 #                          cfg_weight= 0.1 ,
-#                          exaggeration= 0.3 ,
+#    exaggeration= 0.3 ,
 #                          temperature=0.55)
 #     # ta.save(f"test-english-{i}.wav", wav, model.sr)
 #     ta.save(f"{role}-{seq}.wav", wav, model.sr)

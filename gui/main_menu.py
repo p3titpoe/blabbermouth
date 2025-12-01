@@ -118,6 +118,23 @@ class EditMenu(tk.Menu):
     def add_character(self):
         pass
 
+
+class RenderMenu(tk.Menu):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self.config(tearoff=False)
+
+        self.add_command(label='Render Role', image=ImgCache.get_image('roles'),compound='left',command=self._on_render_role)
+        self.add_command(label='Render Script', image=ImgCache.get_image('script'),compound='left',command= self._on_render_script)
+
+    def _on_render_script(self):
+        pass
+
+    def _on_render_role(self):
+        pass
+
+
+
 class ViewMenu(tk.Menu):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
@@ -140,6 +157,7 @@ class MainMenuBar(tk.Menu):
         self.config(tearoff=False)
         self.add_cascade(label='File', menu=FileMenu(self))
         self.add_cascade(label='Edit', menu=EditMenu(self))
+        self.add_cascade(label='Render', menu=RenderMenu(self))
         self.add_cascade(label='Views', menu=ViewMenu(self))
 
 
