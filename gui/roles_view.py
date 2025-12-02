@@ -1,4 +1,3 @@
-import tkinter as tk
 from tkinter import ttk
 from logic.signaling import emit,subscribe
 from logic import db_models as models
@@ -10,12 +9,10 @@ class RoleControl(ttk.Frame):
     def __init__(self,master,sc:models.TransformedScriptModel,**kwargs):
         super().__init__(master,**kwargs)
         self.roleslist = sc._chars
-        # print("******",sc)
 
         self.lbl_title = ttk.Label(self,image=ImgCache.get_image('roles'),text="Role Control",compound='left')
         self.lbl_title.grid(column=0, row=0,sticky='ns')
-        # self.sep = ttk.Separator(self,orient="horizontal")
-        # self.sep.grid(column=0,row=1, sticky="we")
+
         self.rolectrl = ttk.Frame(self)
         self.make_controls(sc)
         self.rolectrl.grid(column=0,row=2,sticky="w")
@@ -25,7 +22,6 @@ class RoleControl(ttk.Frame):
 
     def contxt_menu(self,event):
         www:ttk.Frame = self.winfo_containing(event.x_root,event.y_root)
-        print(www.winfo_name())
         cm =ConetxtMenu(self,www.winfo_name())
         cm.post(event.x_root, event.y_root)
 
@@ -53,7 +49,6 @@ class RoleControl(ttk.Frame):
             cnt += 1
 
     def cmb_update(self,event):
-        # print(f"ROLELINE-{event.widget.master.listnr} ")
         role = event.widget.master.role['text']
         vx = event.widget.get()
         vxid = event.widget.current()

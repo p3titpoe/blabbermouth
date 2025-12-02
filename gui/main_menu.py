@@ -1,9 +1,7 @@
 import tkinter as tk
-from tkinter.messagebox import showinfo
-from tkinter.simpledialog import askinteger,askstring
-from logic.signaling import subscribe,emit,subscribers
+from logic.signaling import subscribe,emit
 from logic.txt_extract import read_file,reconstruct_script
-from logic.helpers import SignalBusMsg, ImgCache, ImageCache
+from logic.helpers import SignalBusMsg, ImgCache
 from logic.db_models import get_script_list,TransformedScriptModel
 from logic.config import Config, ConfigSection
 from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog,AskList,FileDialog, AskString
@@ -75,7 +73,6 @@ class FileMenu(tk.Menu):
                         new_ts.save()
 
                     gg = [k for k in get_script_list()]
-                    # # print(":::-----:::: ",gg)
                     sct:ConfigSection = Config.sections['views']
                     if sct.by_name('focus_new_script').value:
                         emit('system-event-bus',msg=SignalBusMsg(event_name='script_switch',data=[gg[-1]]))
@@ -94,7 +91,6 @@ class FileMenu(tk.Menu):
 
     def open_script(self):
         sid = ScriptSelectionTTKDialog(self.master.master).show()
-        print("SID  ",sid)
         if sid is not None:
             emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[sid]))
 

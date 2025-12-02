@@ -364,7 +364,6 @@ class TransformedScriptModel(SqlBase):
         return self._chars
 
     def switch_script(self,sid:int):
-        # print("MODEL_SWITCH",sid)
         self.sid = sid
         self.reload(self.sid)
 

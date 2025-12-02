@@ -3,12 +3,12 @@ from tkinter import ttk
 from tkinter.messagebox import askyesno,showinfo
 from .dialogs import AskList,RenderProgress
 from .main_menu import ConetxtMenu
-from logic.signaling import emit,subscribe,unsubscribe,subscribers,signals
+from logic.signaling import emit,subscribe,unsubscribe,subscribers
 from logic import db_models as models
 from logic.config import Config
 from logic.helpers import ScriptUpdaterObject,SignalBusMsg
 from .helpers import ScriptLineTk
-from .roles_view import RoleLineTk,RoleControl
+from .roles_view import RoleControl
 
 
 class ScriptView(ttk.Frame):
@@ -35,8 +35,6 @@ class ScriptView(ttk.Frame):
         subscribe('ScriptView', 'system-event-bus', self._dispatch)
 
     def _dispatch(self,msg:SignalBusMsg):
-        print("SCRIPTVIEW DIS ", msg)
-
         skel = {'line_add': self.line_add,
                 'line_delete': self.line_delete,
                 'line-role-switch': self.line_role_switch,
@@ -123,9 +121,7 @@ class ScriptView(ttk.Frame):
             t_idx = tmprs.index(item.temper)
         item_gui.temper.current(t_idx)
         item_gui.grid(column=0, row=k, pady=5, padx=5, sticky='nswe')
-        # item_gui.btn_rndr.configure(command=self.render)
         item_gui._old_role = item_gui.role.get()
-        # item_gui.btn_rndr.bind('<Button-1>', self.render)
         self.script.rowconfigure(k - 1, weight=1)
 
     def line_delete(self,data:list):
@@ -208,7 +204,6 @@ class ScriptView(ttk.Frame):
             rlist.append(rndr)
         rndr = RenderProgress(self,'Render',SignalBusMsg(event_name='list',data=[rlist]))
 
-        # emit('render-bus',msg=SignalBusMsg(event_name='list',data=[rlist]))
 
     def role_render(self,data:list):
         msg = AskList(self,msg="Chose Role:",opts=self._ts.chars.roles)

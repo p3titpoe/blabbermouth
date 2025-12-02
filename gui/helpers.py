@@ -1,8 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
-# from tkinter.simpledialog import askstring
 from gui.dialogs import AskString
-from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache,SignalBusMsg,RenderSignalObject
+from logic.helpers import ScriptUpdaterObject,ImgCache,SignalBusMsg,RenderSignalObject
 from logic import signaling as sig
 from logic.db_models import ScriptLineModel
 
@@ -227,7 +226,6 @@ class RoleLineTk(ttk.Frame):
         self.grid_columnconfigure(0,weight=1,minsize=50)
         self.grid_columnconfigure(1,weight=1,minsize=30)
         self.grid_columnconfigure(2,weight=1,minsize=50)
-        # self.grid_columnconfigure(3,weight=1,minsize=30)
 
     def rename_role(self,name:str):
         old_name = name

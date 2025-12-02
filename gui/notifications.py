@@ -2,9 +2,8 @@ import tkinter as tk
 from tkinter import ttk
 from math import cos, pi, sin
 from typing import Iterator
-from logic.helpers import ImgCache
 from time import sleep
-from threading import Thread,active_count
+from threading import Thread
 
 
 class RoundedCanvas(tk.Canvas):

@@ -26,14 +26,5 @@ def generate(save_render:str,voice_path:str,temper_config:list,speech:str)->bool
     out = True
     return out
 
-def generate_altvoice(text:str, role:str ,seq:int):
-    wav = model.generate(text,
-                         audio_prompt_path="/mnt/data/Coding/Chatterbox/voice_clones/pitched_testshort.wav",
-                         # audio_prompt_path="/mnt/data/Coding/Chatterbox/voice_clones/maverick.wav",
-                         cfg_weight= 0.1 ,
-                         exaggeration= 0.3 ,
-                         temperature=0.7)
-    # ta.save(f"test-english-{i}.wav", wav, model.sr)
-    ta.save(f"{role}-{seq}.wav", wav, model.sr)
 
 

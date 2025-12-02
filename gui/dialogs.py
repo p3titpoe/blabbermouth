@@ -6,7 +6,7 @@ from gui.logic import place_window
 from logic.db_models import get_script_list,Clones
 from logic.config import Config
 from logic.signaling import subscribe,emit,unsubscribe
-from logic.helpers import ImgCache,RenderSignalObject,SignalBusMsg
+from logic.helpers import ImgCache,SignalBusMsg
 from logic.fs_acces import transform_size
 from json import dumps
 from pathlib import Path
@@ -72,7 +72,6 @@ class BaseTTKDialog(tk.Toplevel):
     def _chk_w(self):
         dim = self.winfo_geometry().split("+")[0]
         w,h = dim.split("x")
-        # print(dim)
         self.columnconfigure(0,weight=1,minsize=int(w)-10)
 
     def _on_ok(self):
@@ -248,7 +247,6 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
         rl.pack(fill='x',side='top')
         actual_h = self._roles_fr.winfo_height()
         if actual_h >= 130:
-            # print(actual_h)
             self.grow(actual_h)
 
     def change_working_dir(self):
@@ -388,7 +386,6 @@ class ShowInfo(BaseTTKDialog):
         msg_lbl.pack(fill='both',padx=5)
         return msg_lbl
 
-
 class FileDialog(BaseTTKDialog):
     def __init__(self, master,inital_dir:str,show_files:bool=True ,**kwargs):
         self._initdir = inital_dir
@@ -426,7 +423,6 @@ class FileDialog(BaseTTKDialog):
         self.dirwin.column('2', width=100,anchor='e')
         self.dirwin.bind("<Double-1>", self._on_item_doubleclick)
         self.dirwin.bind("<ButtonRelease-1>", self._on_item_click)
-        # self.dirwin.grid(column=0,row=2,columnspan=3,sticky='news',padx=5,pady=5)
         self.dirwin.pack(fill='both',side='top')
         dir_diplpay.grid(column=0,row=2,columnspan=4,sticky='news',padx=5,pady=5)
         sep = ttk.Separator(parent, orient='horizontal')
@@ -468,7 +464,6 @@ class FileDialog(BaseTTKDialog):
 
     def _on_switch_directory_selector(self,event):
         pp = Path(self.dir_selector.get())
-        print("LL :::: ", pp)
         if pp.is_dir():
             self.delset_dire_entry(pp)
             self._fill_dir_diplay(pp)
@@ -541,7 +536,6 @@ class FileDialog(BaseTTKDialog):
 
     def _make_selector_links(self,path:str)->list:
         rootp = Path(path)
-        print(rootp)
         dirlist = []
         if rootp.is_dir():
             dirs = str(rootp).split("/")
@@ -554,12 +548,10 @@ class FileDialog(BaseTTKDialog):
                 else:
                     p = f"{dirlist[-1]}/{ll}"
                     dirlist.append(p)
-            print(dirlist)
         return dirlist
 
     def _new_dir(self):
         sel = self.selected_dir_entry.get()
-        # print(sel)
         if sel != "" and Path(sel).is_dir():
             name = AskString(self,'New directory name:')
             if name:
@@ -587,7 +579,6 @@ class FileDialog(BaseTTKDialog):
             self.result = self.selected_dir_entry.get()
             out = True
         return out
-
 
 def mkDialog(msg:SignalBusMsg,root):
     lib= {'ShowInfo':ShowInfo,}

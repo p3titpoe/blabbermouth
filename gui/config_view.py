@@ -1,12 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
-from tkinter.messagebox import showinfo
-from tkinter.simpledialog import askstring
-from tkinter.filedialog import askdirectory
+from gui.dialogs import ShowInfo,FileDialog
 from pathlib import Path
-from logic.helpers import ScriptUpdaterObject,icon_set,ImgCache,SignalBusMsg
-from logic import signaling as sig
-from logic.db_models import ScriptLineModel
+from logic.helpers import ImgCache
 from logic.config import Config,ConfigSetting,ConfigSection
 
 trans_lib = {str:ttk.Entry,
@@ -15,6 +11,7 @@ trans_lib = {str:ttk.Entry,
              int: ttk.Spinbox,
              float:ttk.Entry,
             }
+
 conf_lib ={ttk.Entry:None,
            ttk.Combobox:{'values':[]},
            ttk.Checkbutton:None,
@@ -87,14 +84,14 @@ class SettingView(ttk.Frame):
 
 
     def _opendir(self):
-        fdlg = askdirectory(initialdir='~/Desktop',title='Select directory')
-        if isinstance(fdlg,str):
-            fdlg_p = Path(fdlg)
+        fdlg = FileDialog(self,Config.by_name('paths').by_name('work_folder').value,False)
+        if isinstance(fdlg.result,str):
+            fdlg_p = Path(fdlg.result)
             if fdlg_p.exists():
                 self.value.delete(0,tk.END)
-                self.value.insert(tk.END,fdlg)
+                self.value.insert(tk.END,fdlg.result)
         else:
-            showinfo('Info',f'Path {fdlg} seems wrong.')
+            ShowInfo(self,f'Path {fdlg.result} seems wrong.')
 
 class SectionView(ttk.Frame):
     def __init__(self, master, sett:ConfigSetting,**kwargs):

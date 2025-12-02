@@ -1,9 +1,7 @@
 import shutil
 from pathlib import Path
 from .config import Config
-# from .helpers import main_dir
 
-# print("MAINDOR::",main_dir)
 main_dir = Config.inner_settings.by_name('voices_path').value
 PPATHS = {'voice_clones':f"{main_dir}voice_clones/"}
 

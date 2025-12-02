@@ -1,12 +1,11 @@
 import tkinter as tk
 import logic.db_models as models
 from tkinter import ttk
-from tkinter.simpledialog import askstring
-from gui.dialogs import AskString
-from tkinter.filedialog import askopenfilename
+from gui.dialogs import AskString,FileDialog
 from tkinter.messagebox import showinfo,askyesno
 from pathlib import Path
-from logic.signaling import emit,subscribe
+from logic.config import Config
+from logic.signaling import emit
 from logic.helpers import ScriptUpdaterObject,ImgCache
 from logic.fs_acces import copy_voice_file
 
@@ -17,8 +16,6 @@ class CloneTempers(ttk.Frame):
         super().__init__(master, **kwargs)
         self._lastrow = 0
         self._parent = master
-        # self._tempers = vt
-        # self._vc:models.VoiceCloneModel = None
         self._changed = False
         self._tmprs: models.TemperLibrary = None
         self._columns = ['label', 'cfg', 'exa', 'tmp']
@@ -31,13 +28,11 @@ class CloneTempers(ttk.Frame):
             tmprn.grid(column=i, row=0)
 
     def _make_table_row(self, master, line: models.VoiceTemperModel, row: int, new: bool = False):
-        # print("MASTER OF TEMPER ROW  ",master)
         for i, h in enumerate(self._columns):
             attr = getattr(line, h)
 
             nr_cfg = ttk.Entry(master)
             nr_cfg.insert(tk.END, str(attr))
-            # nr_cfg.bind('<KeyRelease>', self._changed)
             nr_cfg.grid(column=i, row=row,pady=2,padx=2)
 
         tmpr_r = ttk.Button(self, image=ImgCache.get_image('render'), command=lambda: self.test_temper(row))
@@ -47,7 +42,6 @@ class CloneTempers(ttk.Frame):
         tmpr_s.grid(column=len(self._columns) + 1, row=row)
 
         tmpr_del = ttk.Button(self, image=ImgCache.get_image('tempers_delete'), command=lambda: self.delete_temper(row), )
-        # tmpr_del.bind('<Button-1>', self.delete_temper)
         tmpr_del.grid(column=len(self._columns) + 2, row=row)
 
 
@@ -62,7 +56,6 @@ class CloneTempers(ttk.Frame):
             tmp_list = [x for x in tmp_list if tmp_list.index(x) != omit]
 
         for w in self.winfo_children():
-            # print(w)
             w.destroy()
 
         self._make_heaaders()
@@ -144,7 +137,6 @@ class CloneView(ttk.Frame):
 
         self.chooser = ttk.Combobox(self, values=[k for k in self.clones.clones])
         self.chooser.bind('<<ComboboxSelected>>', self.voice_sel)
-        # self.chooser.bind('<<ComboboxS>>', self.voice_sel)
         self.chooser.state(["readonly"])
         self.chooser.grid(column=2, row=1,sticky='w')
 
@@ -243,8 +235,6 @@ class CloneView(ttk.Frame):
             cb: ttk.Combobox = event.widget
 
         vc: models.VoiceCloneModel = self.clones.by_name(cb.get())
-        # if not isinstance(self.tmprs,CloneTempers):
-        #     self.make_char()
         self.active_voice = self.clones.clones[vc.name]
         self.charname.delete(0, tk.END)
         self.descr.delete(0, tk.END)
@@ -254,10 +244,8 @@ class CloneView(ttk.Frame):
         self.charname.insert(tk.END, vc.name)
         self.descr.insert(tk.END, vc.descr)
         self.lang.insert(tk.END, vc.lang)
-        # print("CLONVIEW::filepath",vc.file_path)
         self.path_line_lbl.insert(tk.END, vc.file_path)
         self.path_line_lbl.configure(state='readonly')
-        # self.tmprs = CloneTempers(self)
         self.tmprs.set_temperlib(vc)
 
     def check_clonename(self, event):
@@ -275,13 +263,13 @@ class CloneView(ttk.Frame):
                 self.chooser.current(old_idx)
 
     def voice_files(self):
-        fdlg = askopenfilename(initialdir='~/Desktop',filetypes=[('Wav','*.wav'),('All','*.*')])
-        fdlg_p = Path(fdlg)
+        fdlg = FileDialog(self,Config.by_name('paths').by_name('work_folder').value)
+        fdlg_p = Path(fdlg.result)
         if fdlg_p.exists():
             if fdlg_p.name.split(".")[1] in ['wav','wave']:
                 self.path_line_lbl.configure(state='normal')
                 self.path_line_lbl.delete(0,tk.END)
-                self.path_line_lbl.insert(tk.END,fdlg)
+                self.path_line_lbl.insert(tk.END,fdlg.result)
                 self.path_line_lbl.configure(state='readonly')
             else:
                 showinfo('INFO',f'{fdlg_p.name} is not a Wave file.')
@@ -332,7 +320,6 @@ class CloneView(ttk.Frame):
 
     def delete_voice(self):
         sel  = self.chooser.get()
-        # sel_pos = self.clones.clones_list.index(sel)
         sel_pos = 0
         mb = askyesno("Delete",f"Do you want to delete {sel} ?")
         if mb:
