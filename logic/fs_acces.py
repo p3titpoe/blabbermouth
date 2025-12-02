@@ -18,6 +18,19 @@ def make_skel(script_name:str):
                 pp = Path(f"{rootpath}{b}")
                 pp.mkdir()
 
+def transform_size(size_bytes:int,to:str="KB"):
+    lib = {'KB':1000,
+           'MB':1000000,
+           'GB':1000000000}
+    out = f"{size_bytes} B"
+    for k,v in lib.items():
+        tmp:float = round((size_bytes/v),2)
+        # print("TMP FSCASSES :: ",tmp)
+        if 1 < tmp  < 900:
+            out = f"{tmp} {k}"
+    return out
+
+
 def save_txt_file(path_to:str,text:str)->bool:
     out = False
     p = Path(path_to)

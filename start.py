@@ -23,7 +23,11 @@ from gui.config_view import Config,ConfigView
 from logic.helpers import icon_set,ImgCache,main_dir
 from gui import ScriptView, MainMenuBar,CloneView,ClosableTabsNotebook,init_style,mkDialog
 from gui import place_window
+from gui.dialogs import FileDialog,AskString
 from logic.datab.sqlite_adapt import fetch_data
+from logic.fs_acces import transform_size
+
+
 
 path = Path(__file__)
 vc_path = f"{path.parent}/voice_clones/"
@@ -80,6 +84,10 @@ def open_dlg(msg:SignalBusMsg):
 sig.subscribe('tab-switcher-root','system-event-bus',switch_tab)
 sig.subscribe('diag-root','dialog-event-bus',open_dlg)
 place_window(root)
+
+# mm = FileDialog(root,inital_dir=Config.by_name('paths').by_name('work_folder').value)
+# mm = AskString(root,"NAme")
+# print(mm)
 def print_subscribers():
     for k,v in sig.subscribers.parent._lnks.items():
         print(k," --> ",v)

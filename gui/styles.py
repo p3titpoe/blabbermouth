@@ -6,6 +6,7 @@ def init_style()->ttk.Style:
     s.theme_use('awdark')
     s.configure("TNotebook", tabposition='n')
     s.configure('ConfigSection.TButton',borderwidth=0)
+    s.configure('Treeview', rowheight=35)
     s.configure('Title.TLabel',font=('Helvetica', 24))
     s.element_create("close", "image", "img_close",
                          ("active", "pressed", "!disabled", "img_closepressed"),

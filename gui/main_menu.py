@@ -1,13 +1,12 @@
 import tkinter as tk
 from tkinter.messagebox import showinfo
 from tkinter.simpledialog import askinteger,askstring
-from tkinter.filedialog import askopenfilename
 from logic.signaling import subscribe,emit,subscribers
 from logic.txt_extract import read_file,reconstruct_script
 from logic.helpers import SignalBusMsg, ImgCache, ImageCache
 from logic.db_models import get_script_list,TransformedScriptModel
 from logic.config import Config, ConfigSection
-from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog,AskList
+from .dialogs import ScriptSelectionTTKDialog,EmptyScriptTTKDialog,AskList,FileDialog, AskString
 from pathlib import Path
 
 class RecentFiles(tk.Menu):
@@ -55,15 +54,19 @@ class FileMenu(tk.Menu):
         self.add_command(label='Exit',image=ImgCache.get_image('exit'),compound='left',command=master.master.destroy)
 
     def new_from_txt(self):
-        fdlg = askopenfilename(initialdir='~/Desktop',filetypes=[('TXT','*.txt'),('All','*.*')])
-        if len(fdlg) != 0:
-            fdlg_p = Path(fdlg)
+        fdlg = FileDialog(self.master,Config.by_name('paths').by_name('work_folder').value)
+        if fdlg.result is not None:
+            fdlg_p = Path(fdlg.result)
             if fdlg_p.exists():
                 if fdlg_p.name.split(".")[1] in ['txt','text']:
-                    name = askstring("Info","Enter a label for the script")
-                    if name:
-                        new_ts = TransformedScriptModel(label=name, autoload=False)
-                        imported_txt = read_file(fdlg)
+
+                    # name = askstring("Info","Enter a label for the script")
+                    name = AskString(self,"Enter a label for the script")
+                    print("FDLGRES ::", name.result)
+
+                    if name.result:
+                        new_ts = TransformedScriptModel(label=name.result, autoload=False)
+                        imported_txt = read_file(fdlg.result)
                         sc = reconstruct_script(imported_txt)
                         new_ts.from_txt(sc)
                         new_ts.save()
