@@ -72,7 +72,7 @@ class BaseTTKDialog(tk.Toplevel):
     def _chk_w(self):
         dim = self.winfo_geometry().split("+")[0]
         w,h = dim.split("x")
-        print(dim)
+        # print(dim)
         self.columnconfigure(0,weight=1,minsize=int(w)-10)
 
     def _on_ok(self):
@@ -101,7 +101,7 @@ class BaseTTKDialog(tk.Toplevel):
 
     def grow(self, height):
         old_geo = self.winfo_geometry()
-        print(old_geo)
+        # print(old_geo)
         g, x, y = old_geo.split("+")
         if not self._init_growth:
             self._init_pos = [x, y]
@@ -153,11 +153,15 @@ class ScriptSelectionTTKDialog(BaseTTKDialog):
         return out
 
 class ScripDialogLine(ttk.Frame):
-    def __init__(self, master, **kwargs):
+    def __init__(self, master,role:str=None, **kwargs):
         super().__init__(master, **kwargs)
         self.lbl_role=ttk.Label(self,text='Role',image=ImgCache.get_image('roles'),compound='left')
         self.lbl_voice=ttk.Label(self,text='Voice',image=ImgCache.get_image('voices'),compound='left')
         self.title_e = ttk.Entry(self)
+        if role is not None:
+            print(role)
+            self.title_e.delete(0,tk.END)
+            self.title_e.insert(tk.END,role)
         self.cmb = ttk.Combobox(self,state='readonly', values=Clones.clones_list)
         self.cmb.current(0)
         self.btn_del = ttk.Button(self,image=ImgCache.get_image('close_small'), command=self._close_win)
@@ -197,8 +201,6 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
     def make_body(self,parent):
         self._listnr = 0
         p_section = Config.by_name('paths')
-
-
 
         lbl_script=ttk.Label(parent,text="Script Label",image=ImgCache.get_image('script'),compound='left')
         lbl_script.grid(column=0, row=self._listnr,sticky='news',padx=5,pady=10)
@@ -241,8 +243,8 @@ class EmptyScriptTTKDialog(BaseTTKDialog):
 
         return self.name_e
 
-    def add_role_line(self):
-        rl = ScripDialogLine(self._roles_fr)
+    def add_role_line(self,roel:str= None):
+        rl = ScripDialogLine(self._roles_fr,roel)
         rl.pack(fill='x',side='top')
         actual_h = self._roles_fr.winfo_height()
         if actual_h >= 130:

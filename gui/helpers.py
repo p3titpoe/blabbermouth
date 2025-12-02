@@ -231,11 +231,12 @@ class RoleLineTk(ttk.Frame):
 
     def rename_role(self,name:str):
         old_name = name
-        new_name = AskString(self,f'Rename {old_name}' ).show()
+        new_name = AskString(self.master,f'Rename {old_name}' )
+        print(new_name)
         if new_name:
-            if new_name != old_name:
-                sco = ScriptUpdaterObject(event_name='role_rename',data=[new_name],char=old_name)
-                self.role['text'] = new_name
+            if new_name.result != old_name:
+                sco = ScriptUpdaterObject(event_name='role_rename',data=[new_name.result],char=old_name)
+                self.role['text'] = new_name.result
                 sig.emit('roleline-event-bus',msg=sco )
 
 

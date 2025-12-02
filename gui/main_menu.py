@@ -60,28 +60,37 @@ class FileMenu(tk.Menu):
             if fdlg_p.exists():
                 if fdlg_p.name.split(".")[1] in ['txt','text']:
 
-                    # name = askstring("Info","Enter a label for the script")
-                    name = AskString(self,"Enter a label for the script")
-                    print("FDLGRES ::", name.result)
+                    new_ts = TransformedScriptModel(label='New Script fromt Text', autoload=False)
+                    imported_txt = read_file(fdlg.result)
+                    sc = reconstruct_script(imported_txt)
+                    new_ts.from_txt(sc)
 
-                    if name.result:
-                        new_ts = TransformedScriptModel(label=name.result, autoload=False)
-                        imported_txt = read_file(fdlg.result)
-                        sc = reconstruct_script(imported_txt)
-                        new_ts.from_txt(sc)
+                    empty_dlg = EmptyScriptTTKDialog(self)
+                    # print(new_ts.chars)
+                    for k in new_ts.chars.roles:
+                        empty_dlg.add_role_line(k)
+                    new_sc = empty_dlg.show()
+                    if new_sc:
+                        new_ts.from_db(new_sc)
                         new_ts.save()
-                        gg = [k for k in get_script_list()]
-                        # print(":::-----:::: ",gg)
-                        sct:ConfigSection = Config.sections['views']
-                        if sct.by_name('focus_new_script').value:
-                            emit('system-event-bus',msg=SignalBusMsg(event_name='script_switch',data=[gg[-1]]))
+
+                    gg = [k for k in get_script_list()]
+                    # # print(":::-----:::: ",gg)
+                    sct:ConfigSection = Config.sections['views']
+                    if sct.by_name('focus_new_script').value:
+                        emit('system-event-bus',msg=SignalBusMsg(event_name='script_switch',data=[gg[-1]]))
 
     def new_empty(self):
         v = EmptyScriptTTKDialog(self.master.master).show()
         if v:
             new_ts = TransformedScriptModel(label=v['label'], autoload=False)
             new_ts.from_db(v)
-            print(new_ts)
+            new_ts.save()
+
+            gg = [k for k in get_script_list()]
+            sct: ConfigSection = Config.sections['views']
+            if sct.by_name('focus_new_script').value:
+                emit('system-event-bus', msg=SignalBusMsg(event_name='script_switch', data=[gg[-1]]))
 
     def open_script(self):
         sid = ScriptSelectionTTKDialog(self.master.master).show()
